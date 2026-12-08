@@ -29,3 +29,15 @@ Planda (PROJE_PLANI.md) olmayan ya da plandan sapan kararlar. Her satır bir kar
 - **M1 yatay düzeni** pakettekine göre üç sütun: solda araç rayı (araçlar, geri al/yinele, çevir, örnek/kaydet/paylaş/fotoğraf, Temizle), ortada sahne, sağda Görünümler ve Kamera kartları. Ekran genişliği 1100 px'in altına inince ray yalnızca ikonlara daralır. Dikey (telefon) düzen sekmeli olarak kaldı.
 - **Profil penceresi** Avatarlar / Rozetler / Unvanlar sekmelerine bölündü; Unvanlar sekmesi altı unvanı seviye aralıklarıyla ve "Şu an" etiketiyle gösterir.
 - **Seviye kutlaması** kupa + altıgen seviye rozeti olarak yeniden çizildi; süre yine 1 saniye ve tıklamayı engellemiyor.
+
+## Faz 2 — yayın hattı
+
+- **Sunucu:** `kup.poyrazdogan.com` (LiteSpeed, PHP 8.4). `kontrol.php` tüm gereksinimleri yeşil gösterdi; B planı (FTP) gerekmedi. Web kökü `~/kup.poyrazdogan.com`, güncelleyici `~/kup-guncelleyici`.
+- **Etiketler çalışma dalından:** Sürüm etiketleri `claude/new-session-4pbepx` dalındaki commit'lerden atılır (plan `main` diyordu). Canlıya yine yalnızca etiketli sürümler gider.
+- **Yönetici anahtarının ilk kurulumu:** Kullanıcı tabletten dosya düzenlemesin diye `config.php` gerekmez; anahtar `#/yonetim`'deki tek kullanımlık formla oluşturulur ve `kup-guncelleyici/data/admin.json` içine `password_hash` ile yazılır. Form, güncelleyicinin sunucuda ilk çalıştığı andan itibaren **24 saat** açıktır ve anahtar oluşunca kalıcı olarak kilitlenir. Sıfırlamak için `data/` klasörü silinir.
+- **Anahtar oturumda değil, her istekte** `X-Admin-Key` başlığıyla gönderilir (HTTPS zorunlu); tarayıcıda yalnızca sekme oturumunda (`sessionStorage`) tutulur. Hatalı deneme sınırı IP başına 15 dakikada 5.
+- **Geri alınan sürüm** daha yeni bir sürüm çıkana kadar otomatik olarak tekrar kurulmaz (aksi hâlde ping hemen geri kurardı).
+- **Çift uzantılar da reddedilir** (`x.php.js` gibi); `guncelle/` klasörüne zip'ten dosya yazılamaz.
+- **`.woff` yedek fontları kaldırıldı:** Güncelleyicinin izin listesinde yalnızca `woff2` var ve tüm hedef tarayıcılar `woff2` destekliyor. CI'da `scripts/check-dist.mjs` dist'te izinsiz dosya kalmadığını denetler.
+- **Önbellek kuralı** `<If>` yerine Vite'ın hash'li dosya adlarına uyan `FilesMatch` ile yazıldı (LiteSpeed uyumu).
+- **Uçtan uca güncelleme testi** ağsız yapılır (sahte GitHub); gerçek GitHub ile deneme canlı sunucuda yapılır.

@@ -12,7 +12,10 @@
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "node e2e/smoke.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "design-shots": "node scripts/design-shots.mjs"
+    "design-shots": "node scripts/design-shots.mjs",
+    "release": "node scripts/release.mjs",
+    "test:php": "php server/tests/run.php",
+    "check-dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",

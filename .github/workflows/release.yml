@@ -1,0 +1,55 @@
+name: Sürüm yayınla
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: zip, curl
+          coverage: none
+      - run: npm ci
+      - name: Sürüm etiketle uyumlu mu?
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          P=$(node -p "require('./package.json').version")
+          [ "$V" = "$P" ] || { echo "Etiket $V, package.json $P"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: php server/tests/run.php
+      - run: npm run build
+      - run: node scripts/check-dist.mjs "$VERSION"
+      - name: Paketler
+        run: |
+          mkdir -p out
+          (cd dist && zip -qr -X "../out/kup-atolyesi-v$VERSION.zip" .)
+          (cd out && sha256sum "kup-atolyesi-v$VERSION.zip" > "kup-atolyesi-v$VERSION.zip.sha256")
+          rm -rf pkg && mkdir -p pkg/public pkg/private
+          cp -r server/public/. pkg/public/
+          cp server/private/lib.php server/private/config.example.php pkg/private/
+          cp server/KURULUM.md pkg/ 2>/dev/null || true
+          (cd pkg && zip -qr -X "../out/sunucu-dosyalari-v$VERSION.zip" .)
+          node scripts/release-notes.mjs "$VERSION" > out/notes.md
+          ls -l out
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "out/kup-atolyesi-v$VERSION.zip" \
+            "out/kup-atolyesi-v$VERSION.zip.sha256" \
+            "out/sunucu-dosyalari-v$VERSION.zip" \
+            --title "v$VERSION" --notes-file out/notes.md --latest

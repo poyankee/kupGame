@@ -23,9 +23,27 @@ npm run screenshots -- ekran-goruntuleri   # iki tema × telefon/akıllı tahta
 - `src/data/tr.ts` — **tüm Türkçe arayüz metinleri**.
 - `src/data/sample-structures.ts` — örnek yapılar.
 - `src/modules/m1-workshop/` — M1 Küp Atölyesi.
+- `src/admin/` — `#/yonetim` sayfası. `server/` — PHP güncelleyici, `.htaccess`, testler.
 
 Koordinatlar: **x** sağa, **y** yukarı, **z** öne (izleyiciye doğru). Yapının önü = +z.
 
-## Yayınlama
+## Yayınlama ve otomatik güncelleme
 
-Sunucuya kurulum ve otomatik güncelleme Faz 2'de eklenecek (bkz. plan §11).
+Canlıya yalnızca **etiketli sürümler** gider; dala push etmek siteyi değiştirmez.
+
+```bash
+npm run release -- patch     # ya da minor | major | 0.2.0
+```
+
+Bu komut `CHANGELOG.md`'deki `[Yayınlanmadı]` bölümünü sürüme çevirir, `package.json` sürümünü artırır,
+commit + `vX.Y.Z` etiketi oluşturup gönderir. GitHub Actions (`release.yml`) test eder, derler ve Release'e şunları ekler:
+
+- `kup-atolyesi-vX.Y.Z.zip` + `.sha256` — sunucudaki güncelleyicinin indirdiği uygulama
+- `sunucu-dosyalari-vX.Y.Z.zip` — elle kurulum için `public/` (web kökü) ve `private/` (`~/kup-guncelleyici/`)
+
+Sunucudaki güncelleyici (`server/private/lib.php`) en fazla 15 dakikada bir GitHub'a bakar, yeni sürümü doğrulayıp kurar.
+Yönetim sayfası: `#/yonetim`. **İlk kurulum rehberi: [`server/KURULUM.md`](server/KURULUM.md).**
+
+```bash
+npm run test:php    # güncelleyici testleri (PHP 8, zip uzantısı)
+```

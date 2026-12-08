@@ -592,3 +592,44 @@ a.module-card .mc-foot { padding-right: 84px; }
 [data-presentation='true'] .viewcard-title { font-size: var(--text-l); }
 [data-presentation='true'] .counter b { font-size: var(--text-xxl); }
 [data-presentation='true'] .module-card { min-height: 260px; }
+
+/* ---------- Yeni sürüm bildirimi ---------- */
+.update-notice {
+  position: fixed; z-index: 58; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--space-3);
+  width: max-content; max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px; border-radius: var(--radius-l);
+  background: var(--surface); border: 2px solid var(--accent); box-shadow: var(--shadow-pop), var(--glow);
+  animation: slide-up 260ms var(--ease-out);
+}
+.update-notice .btn { margin-bottom: 4px; }
+.update-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-3); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-3) 30%, transparent); flex: none; }
+.update-text { display: grid; line-height: 1.2; min-width: 0; }
+.update-text b { font-family: var(--font-display); color: var(--text-strong); }
+.update-text span { font-size: var(--text-s); color: var(--text-dim); }
+
+/* ---------- Yönetim ---------- */
+.admin { height: 100%; overflow-y: auto; }
+.admin-inner { max-width: 760px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); display: grid; gap: var(--space-3); }
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.admin-head h1 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xxl); }
+.admin-head h1 svg { width: 32px; height: 32px; color: var(--accent); }
+.admin-card { padding: var(--space-4); border-radius: var(--radius-l); background: var(--surface); border: 2px solid var(--card-outline); box-shadow: var(--shadow-card); }
+.admin-card h2 { font-size: var(--text-l); margin-bottom: var(--space-2); }
+.admin-error { border-color: var(--danger); color: var(--text-strong); font-weight: 800; }
+.admin-ok { border-color: var(--success); font-weight: 800; }
+.admin-login { display: grid; gap: var(--space-2); }
+.admin-login label { font-weight: 800; font-size: var(--text-s); color: var(--text-dim); }
+.admin-login .btn { justify-self: start; margin-top: var(--space-2); }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+.admin-grid > div { display: grid; gap: 4px; align-content: start; justify-items: start; }
+.admin-grid b { font-family: var(--font-display); font-size: var(--text-l); color: var(--text-strong); }
+.admin-state { margin: 0; font-weight: 800; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.admin-reqs li { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; }
+.admin-reqs svg { width: 20px; height: 20px; flex: none; }
+.admin-reqs .ok svg { color: var(--success); }
+.admin-reqs .bad svg { color: var(--danger); }
+.admin-reqs .hint { margin-left: auto; }
+.admin-log { margin: 0; padding: var(--space-3); border-radius: var(--radius-m); background: var(--surface-2); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }

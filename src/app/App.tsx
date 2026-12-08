@@ -9,6 +9,8 @@ import { Celebrations } from '../components/ui/Celebrations';
 import { Workshop } from '../modules/m1-workshop/Workshop';
 import { useUi } from './uiStore';
 import { tr } from '../data/tr';
+import { Admin } from '../admin/Admin';
+import { UpdateNotice } from './updates';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -45,6 +47,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/atolye" element={<Workshop />} />
+            <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
@@ -52,6 +55,7 @@ export function App() {
       {profileOpen && <ProfileModal />}
       <Toasts />
       <Celebrations />
+      <UpdateNotice />
     </HashRouter>
   );
 }

@@ -14,8 +14,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: zip, curl
+          coverage: none
       - run: npm ci
       - name: Birim testleri
         run: npm test
+      - name: Güncelleyici testleri (PHP)
+        run: php server/tests/run.php
       - name: Tip kontrolü ve derleme
         run: npm run build
+      - name: Dağıtım dosyaları denetimi
+        run: node scripts/check-dist.mjs
