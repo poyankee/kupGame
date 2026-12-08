@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+# sunucu sırları — asla commit'leme
+server/private/config.php
+*.key
+*.pem
+test-results/
+playwright-report/
+screenshots/tmp/
+.DS_Store
