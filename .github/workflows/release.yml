@@ -3,6 +3,11 @@ name: Sürüm yayınla
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
+
+concurrency:
+  group: release-${{ github.ref_name }}
 
 permissions:
   contents: write
@@ -48,8 +53,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "out/kup-atolyesi-v$VERSION.zip" \
-            "out/kup-atolyesi-v$VERSION.zip.sha256" \
-            "out/sunucu-dosyalari-v$VERSION.zip" \
-            --title "v$VERSION" --notes-file out/notes.md --latest
+          FILES="out/kup-atolyesi-v$VERSION.zip out/kup-atolyesi-v$VERSION.zip.sha256 out/sunucu-dosyalari-v$VERSION.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Release GitHub sayfasından elle oluşturulduysa: dosyaları ekle, notu doldur
+            gh release upload "$GITHUB_REF_NAME" $FILES --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "v$VERSION" --notes-file out/notes.md --latest
+          else
+            gh release create "$GITHUB_REF_NAME" $FILES --title "v$VERSION" --notes-file out/notes.md --latest
+          fi
