@@ -2,6 +2,8 @@
 
 ## [Yayınlanmadı]
 
+## [0.1.0] - 2026-12-08
+
 ### Eklendi
 - Yayın hattı: `npm run release`, GitHub Actions ile sürüm paketleri ve SHA-256.
 - Sunucuda kendini güncelleyen PHP güncelleyici (doğrulama, güvenlik denetimi, atomik kurulum, yedek ve geri alma).
