@@ -1,0 +1,163 @@
+/*
+ * Küp Atölyesi — tasarım sistemi.
+ * Renkler, gölgeler, köşeler ve boşluklar YALNIZCA burada tanımlanır.
+ * Tema: <html data-theme="night|day">. Sunum modu: <html data-presentation="true">.
+ * 3B sahne renkleri de buradan okunur (--scene-*).
+ */
+:root {
+  --font-display: 'Rubik', 'Arial Black', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --btn-h: 44px;
+  --btn-depth: 5px;
+  --icon-btn: 44px;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 19px;
+  --text-xl: 26px;
+  --text-xxl: 40px;
+  --topbar-h: 60px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-m: 240ms;
+}
+
+/* ---------- GECE (kişisel cihazlarda varsayılan) ---------- */
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #120f2e;
+  --bg-grad-1: #1b1550;
+  --bg-grad-2: #0b0a1f;
+  --surface: #221c55;
+  --surface-2: #2d2570;
+  --surface-3: #3a3190;
+  --border: rgba(160, 150, 255, 0.18);
+  --text: #f4f2ff;
+  --text-dim: #b7b0e8;
+  --text-strong: #ffffff;
+
+  --accent: #22e4ff;       /* camgöbeği */
+  --accent-dark: #0a8fb3;
+  --accent-ink: #062a3a;
+  --accent-2: #ff4fb4;     /* pembe */
+  --accent-2-dark: #b0237a;
+  --accent-3: #c6ff3d;     /* limon yeşili */
+  --accent-3-dark: #79a90f;
+  --warn: #ffb020;
+  --danger: #ff5a6a;
+  --danger-dark: #b52637;
+  --success: #3dffa0;
+
+  --btn-bg: #3a3190;
+  --btn-bg-dark: #1f1960;
+  --btn-text: #ffffff;
+
+  --glow: 0 0 18px rgba(34, 228, 255, 0.45);
+  --glow-2: 0 0 18px rgba(255, 79, 180, 0.45);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  /* Görünüm panelleri: mimari plan (blueprint) */
+  --panel-paper: #0f3f8c;
+  --panel-line: rgba(180, 220, 255, 0.22);
+  --panel-line-strong: rgba(200, 230, 255, 0.55);
+  --panel-fill: #e9f6ff;
+  --panel-fill-stroke: #ffffff;
+  --panel-text: #e6f3ff;
+  --panel-back: linear-gradient(135deg, #2d2570, #1b1550);
+
+  /* 3B sahne */
+  --scene-bg: #14113a;
+  --scene-ground: #1d1852;
+  --scene-grid: #4c43b8;
+  --scene-grid-strong: #7d73ff;
+  --scene-front: #22e4ff;
+  --scene-edge-glow: #7ff3ff;
+  --scene-edge-glow-strength: 0.55;
+  --scene-ambient: 0.55;
+  --scene-sun: 1.6;
+}
+
+/* ---------- GÜNDÜZ (sunum modunda varsayılan) ---------- */
+[data-theme='day'] {
+  color-scheme: light;
+  --bg: #eef2ff;
+  --bg-grad-1: #ffffff;
+  --bg-grad-2: #dfe6ff;
+  --surface: #ffffff;
+  --surface-2: #f1f3ff;
+  --surface-3: #e2e6ff;
+  --border: rgba(30, 30, 90, 0.14);
+  --text: #1b1a3a;
+  --text-dim: #555a86;
+  --text-strong: #0c0b26;
+
+  --accent: #0077ff;
+  --accent-dark: #0049a8;
+  --accent-ink: #ffffff;
+  --accent-2: #ff2e88;
+  --accent-2-dark: #b80b5a;
+  --accent-3: #12b85b;
+  --accent-3-dark: #0a7a3b;
+  --warn: #f08a00;
+  --danger: #e8253d;
+  --danger-dark: #9c1123;
+  --success: #12b85b;
+
+  --btn-bg: #ffffff;
+  --btn-bg-dark: #b9c1e8;
+  --btn-text: #1b1a3a;
+
+  --glow: 0 0 0 transparent;
+  --glow-2: 0 0 0 transparent;
+  --shadow-card: 0 8px 24px rgba(30, 40, 120, 0.12);
+  --shadow-pop: 0 18px 50px rgba(30, 40, 120, 0.25);
+
+  /* Görünüm panelleri: kareli defter */
+  --panel-paper: #fffdf6;
+  --panel-line: rgba(70, 120, 200, 0.22);
+  --panel-line-strong: rgba(70, 120, 200, 0.55);
+  --panel-fill: #2b3a8f;
+  --panel-fill-stroke: #18215c;
+  --panel-text: #2b3a8f;
+  --panel-back: linear-gradient(135deg, #0077ff, #6a3cff);
+
+  --scene-bg: #dfe8ff;
+  --scene-ground: #f7f9ff;
+  --scene-grid: #b4c0ea;
+  --scene-grid-strong: #6f82d6;
+  --scene-front: #ff2e88;
+  --scene-edge-glow: #ffffff;
+  --scene-edge-glow-strength: 0;
+  --scene-ambient: 0.85;
+  --scene-sun: 1.9;
+}
+
+/* ---------- SUNUM MODU (akıllı tahta) ---------- */
+[data-presentation='true'] {
+  --btn-h: 60px;
+  --icon-btn: 60px;
+  --btn-depth: 6px;
+  --text-s: 16px;
+  --text-m: 19px;
+  --text-l: 24px;
+  --text-xl: 32px;
+  --text-xxl: 52px;
+  --topbar-h: 76px;
+}
