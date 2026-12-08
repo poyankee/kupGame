@@ -32,14 +32,13 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-left">
-        {isHome ? (
-          <div className="brand">
-            <span className="brand-cube" aria-hidden="true"><i /><i /><i /></span>
-            <span className="display brand-name">{tr.appName}</span>
-          </div>
-        ) : (
-          <Link to="/" className="btn btn-icon" aria-label={tr.topbar.home} title={tr.topbar.home} onClick={() => sfx.ui()}>
-            <IconHome />
+        <Link to="/" className="brand" aria-label={tr.topbar.home} onClick={() => sfx.ui()}>
+          <span className="brand-cube" aria-hidden="true"><i /><i /><i /></span>
+          <span className="display brand-name">{tr.appName}</span>
+        </Link>
+        {!isHome && (
+          <Link to="/" className="btn btn-sm home-pill" title={tr.topbar.home} onClick={() => sfx.ui()}>
+            <IconHome /><span className="home-pill-label">{tr.topbar.home}</span>
           </Link>
         )}
       </div>
@@ -49,11 +48,14 @@ export function TopBar() {
         <span className="profile-meta">
           <span className="profile-name">{nickname || tr.profile.titles[0]}</span>
           <span className="profile-level">
-            <b>{lp.level}</b>
-            <span className="xpbar" aria-label={tr.profile.xp(lp.cur, lp.need)}>
-              <i style={{ width: `${Math.round(lp.ratio * 100)}%` }} />
-            </span>
+            <b className="num">{lp.level}</b>
             <span className="profile-title">{titleFor(lp.level)}</span>
+          </span>
+        </span>
+        <span className="profile-xp">
+          <span className="num profile-xp-text">{tr.profile.xp(lp.cur, lp.need)}</span>
+          <span className="xpbar" aria-hidden="true">
+            <i style={{ width: `${Math.round(lp.ratio * 100)}%` }} />
           </span>
         </span>
       </button>

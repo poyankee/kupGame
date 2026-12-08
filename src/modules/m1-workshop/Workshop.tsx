@@ -32,11 +32,11 @@ const TOOLS: { id: Tool; icon: typeof IconPlus; key: string }[] = [
 
 const CAMS: CameraTarget[] = ['front', 'back', 'right', 'left', 'top', 'bottom', 'iso'];
 
-function ToolButtons() {
+function ToolButtons({ vertical = false }: { vertical?: boolean }) {
   const tool = useWorkshop((s) => s.tool);
   const setTool = useWorkshop((s) => s.setTool);
   return (
-    <div className="seg" role="radiogroup" aria-label="Araçlar">
+    <div className={`seg ${vertical ? 'seg-vertical' : ''}`} role="radiogroup" aria-label="Araçlar">
       {TOOLS.map(({ id, icon: I, key }) => (
         <button key={id} role="radio" aria-checked={tool === id}
           className={`btn seg-btn ${tool === id ? 'btn-primary is-on' : ''}`}
@@ -49,7 +49,7 @@ function ToolButtons() {
   );
 }
 
-function Palette() {
+function Palette({ showNames = false }: { showNames?: boolean }) {
   const color = useWorkshop((s) => s.color);
   const setColor = useWorkshop((s) => s.setColor);
   const setTool = useWorkshop((s) => s.setTool);
@@ -57,9 +57,12 @@ function Palette() {
   return (
     <div className="palette" role="radiogroup" aria-label={tr.workshop.color}>
       {PALETTE.map((c, i) => (
-        <button key={i} role="radio" aria-checked={color === i} className={`swatch ${color === i ? 'on' : ''}`}
-          style={{ ['--sw' as string]: c }} title={tr.colors[i]} aria-label={tr.colors[i]}
-          onClick={() => { sfx.ui(); setColor(i); if (tool === 'remove' || tool === 'orbit') setTool('add'); }} />
+        <button key={i} role="radio" aria-checked={color === i} className={`swatch-wrap ${color === i ? 'on' : ''}`}
+          title={tr.colors[i]} aria-label={tr.colors[i]}
+          onClick={() => { sfx.ui(); setColor(i); if (tool === 'remove' || tool === 'orbit') setTool('add'); }}>
+          <span className="swatch" style={{ ['--sw' as string]: c }} />
+          {showNames && <span className="swatch-name">{tr.colors[i]}</span>}
+        </button>
       ))}
     </div>
   );
@@ -71,7 +74,7 @@ function CameraBar() {
   return (
     <div className="cambar" role="group" aria-label={tr.workshop.camera}>
       {CAMS.map((c) => (
-        <button key={c} className={`btn btn-sm ${active === c ? 'btn-primary' : ''}`}
+        <button key={c} className={`btn btn-sm cam-${c} ${active === c ? 'btn-primary' : ''}`}
           onClick={() => { sfx.whoosh(); flyTo(c); if (c !== 'iso') milestone('m1.view'); }}>
           {c === 'iso' ? <><IconCube />{tr.views.iso}</> : tr.views[c]}
         </button>
@@ -185,104 +188,121 @@ export function Workshop() {
   if (!webgl) return <WebGLMissing />;
 
   const count = structure.voxels.length;
+  const rot = (d: 1 | -1) => { rotate(d); sfx.whoosh(); milestone('m1.rotate'); };
+  const toggleGravity = () => { useWorkshop.getState().setGravity(!gravity); toast(!gravity ? tr.workshop.gravityOnHint : tr.workshop.gravityOffHint); };
 
-  const rotButtons = (
-    <>
-      <button className="btn btn-icon btn-pink" onClick={() => { rotate(-1); sfx.whoosh(); milestone('m1.rotate'); }} title={tr.workshop.rotateLeft} aria-label={tr.workshop.rotateLeft}><IconRotL /></button>
-      <button className="btn btn-icon btn-pink" onClick={() => { rotate(1); sfx.whoosh(); milestone('m1.rotate'); }} title={tr.workshop.rotateRight} aria-label={tr.workshop.rotateRight}><IconRotR /></button>
-    </>
+  const stage = (
+    <div className="ws-stage">
+      <WorkshopScene />
+      <div className="stage-top">
+        <div className="counter" aria-live="polite">
+          <IconCube /><b>{count}</b> <span>{tr.workshop.cubes}</span>
+        </div>
+        <button className={`gravity-chip ${gravity ? 'on' : ''}`} onClick={toggleGravity} aria-pressed={gravity} aria-label={tr.workshop.gravity}
+          title={gravity ? tr.workshop.gravityOnHint : tr.workshop.gravityOffHint}>
+          <IconGravity /><span>{tr.workshop.gravity}</span><i className="track" aria-hidden="true" />
+        </button>
+        {portrait && (
+          <div className="stage-rot">
+            <button className="btn btn-icon btn-pink" onClick={() => rot(-1)} title={tr.workshop.rotateLeft} aria-label={tr.workshop.rotateLeft}><IconRotL /></button>
+            <button className="btn btn-icon btn-pink" onClick={() => rot(1)} title={tr.workshop.rotateRight} aria-label={tr.workshop.rotateRight}><IconRotR /></button>
+          </div>
+        )}
+      </div>
+      <div className="stage-bottom"><Palette showNames={!portrait} /></div>
+      <Tips id="m1" steps={tr.workshop.tips} open={tipsOpen} onClose={() => setTipsOpen(false)} />
+    </div>
   );
 
-  const actions = (
-    <>
-      <button className="btn btn-icon" onClick={() => { undo(); sfx.ui(); }} disabled={!past.length} title={`${tr.workshop.undo} (Ctrl+Z)`} aria-label={tr.workshop.undo}><IconUndo /></button>
-      <button className="btn btn-icon" onClick={() => { redo(); sfx.ui(); }} disabled={!future.length} title={`${tr.workshop.redo} (Ctrl+Y)`} aria-label={tr.workshop.redo}><IconRedo /></button>
-      <span className="tb-sep" />
-      <span className="tb-group tb-rot">{rotButtons}</span>
-    </>
-  );
+  if (portrait) {
+    return (
+      <div className="workshop is-portrait">
+        <div className="ws-toolbar">
+          <ToolButtons />
+          <div className="tb-group">
+            <button className="btn btn-icon" onClick={() => { undo(); sfx.ui(); }} disabled={!past.length} title={`${tr.workshop.undo} (Ctrl+Z)`} aria-label={tr.workshop.undo}><IconUndo /></button>
+            <button className="btn btn-icon" onClick={() => { redo(); sfx.ui(); }} disabled={!future.length} title={`${tr.workshop.redo} (Ctrl+Y)`} aria-label={tr.workshop.redo}><IconRedo /></button>
+            <button className="btn btn-icon" onClick={() => setDialog('menu')} title={tr.workshop.samples} aria-label={tr.workshop.samples}><IconFolder /></button>
+          </div>
+        </div>
+        {stage}
+        <aside className="ws-side">
+          <div className="tabs" role="tablist">
+            {(['views', 'camera', 'settings'] as const).map((t) => (
+              <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>
+                {t === 'views' ? tr.workshop.viewsPanel : t === 'camera' ? tr.workshop.camera : tr.workshop.settings}
+              </button>
+            ))}
+            <button className="btn btn-icon btn-sm tab-eye" onClick={() => set({ hideViews: !hideViews })} aria-pressed={hideViews} title={tr.workshop.hideViews} aria-label={tr.workshop.hideViews}>
+              {hideViews ? <IconEyeOff /> : <IconEye />}
+            </button>
+          </div>
+          <div className="tab-body">
+            {tab === 'views' && <ViewsPanel compact />}
+            {tab === 'camera' && <CameraBar />}
+            {tab === 'settings' && (
+              <>
+                <Settings />
+                <div className="settings-files">
+                  <button className="btn btn-sm" onClick={() => setDialog('save')}><IconSave />{tr.workshop.save}</button>
+                  <button className="btn btn-sm" onClick={() => setDialog('share')}><IconShare />{tr.workshop.share}</button>
+                  <button className="btn btn-sm" onClick={() => setDialog('photo')}><IconCamera />{tr.workshop.photo}</button>
+                  <button className="btn btn-sm btn-danger" disabled={!count} onClick={() => setDialog('clear')}><IconTrash />{tr.workshop.clear}</button>
+                </div>
+              </>
+            )}
+          </div>
+        </aside>
+        <Dialogs kind={dialog} onClose={() => setDialog(null)} open={setDialog} />
+      </div>
+    );
+  }
 
-  const fileActions = (
-    <>
-      <button className="btn btn-icon" onClick={() => setDialog('menu')} title={tr.workshop.samples} aria-label={tr.workshop.samples}><IconFolder /></button>
-      <button className="btn btn-icon hide-portrait" onClick={() => setDialog('save')} title={tr.workshop.save} aria-label={tr.workshop.save}><IconSave /></button>
-      <button className="btn btn-icon hide-portrait" onClick={() => setDialog('share')} title={tr.workshop.share} aria-label={tr.workshop.share}><IconShare /></button>
-      <button className="btn btn-icon hide-portrait" onClick={() => setDialog('photo')} title={tr.workshop.photo} aria-label={tr.workshop.photo}><IconCamera /></button>
-      <button className="btn btn-icon hide-portrait" onClick={() => setDialog('clear')} disabled={!count} title={tr.workshop.clear} aria-label={tr.workshop.clear}><IconTrash /></button>
-    </>
+  const RailBtn = ({ icon: I, label, onClick, disabled, title, cls = '' }: { icon: typeof IconPlus; label: string; onClick: () => void; disabled?: boolean; title?: string; cls?: string }) => (
+    <button className={`rail-btn ${cls}`} onClick={onClick} disabled={disabled} title={title ?? label} aria-label={label}><I /><span>{label}</span></button>
   );
 
   return (
-    <div className={`workshop ${portrait ? 'is-portrait' : 'is-landscape'}`}>
-      <div className="ws-toolbar">
-        <ToolButtons />
-        <div className="tb-group">{actions}</div>
-        <div className="tb-group tb-right">{fileActions}</div>
-      </div>
-
-      <div className="ws-stage">
-        <WorkshopScene />
-        <div className="stage-top">
-          <div className="counter" aria-live="polite">
-            <b>{count}</b> <span>{tr.workshop.cubes}</span>
-          </div>
-          <button className={`btn btn-sm ${gravity ? '' : 'btn-pink'}`} title={gravity ? tr.workshop.gravityOnHint : tr.workshop.gravityOffHint}
-            aria-pressed={gravity}
-            onClick={() => { useWorkshop.getState().setGravity(!gravity); toast(!gravity ? tr.workshop.gravityOnHint : tr.workshop.gravityOffHint); }}>
-            <IconGravity />{tr.workshop.gravity}
-          </button>
+    <div className="workshop is-landscape">
+      <nav className="ws-rail" aria-label="Araçlar">
+        <ToolButtons vertical />
+        <div className="rail-group">
+          <RailBtn icon={IconUndo} label={tr.workshop.undo} title={`${tr.workshop.undo} (Ctrl+Z)`} disabled={!past.length} onClick={() => { undo(); sfx.ui(); }} />
+          <RailBtn icon={IconRedo} label={tr.workshop.redo} title={`${tr.workshop.redo} (Ctrl+Y)`} disabled={!future.length} onClick={() => { redo(); sfx.ui(); }} />
+          <RailBtn icon={IconRotL} label={tr.workshop.rotateLeftShort} title={tr.workshop.rotateLeft} cls="rail-pink" onClick={() => rot(-1)} />
+          <RailBtn icon={IconRotR} label={tr.workshop.rotateRightShort} title={tr.workshop.rotateRight} cls="rail-pink" onClick={() => rot(1)} />
         </div>
-        {!portrait && <div className="stage-cams"><CameraBar /></div>}
-        {portrait && <div className="stage-rot">{rotButtons}</div>}
-        <div className="stage-bottom"><Palette /></div>
-        <Tips id="m1" steps={tr.workshop.tips} open={tipsOpen} onClose={() => setTipsOpen(false)} />
-      </div>
+        <div className="rail-group">
+          <RailBtn icon={IconFolder} label={tr.workshop.samples} onClick={() => setDialog('menu')} />
+          <RailBtn icon={IconSave} label={tr.workshop.save} onClick={() => setDialog('save')} />
+          <RailBtn icon={IconShare} label={tr.workshop.share} onClick={() => setDialog('share')} />
+          <RailBtn icon={IconCamera} label={tr.workshop.photo} onClick={() => setDialog('photo')} />
+        </div>
+        <button className="btn btn-danger rail-clear" disabled={!count} onClick={() => setDialog('clear')}><IconTrash />{tr.workshop.clear}</button>
+      </nav>
+
+      {stage}
 
       <aside className="ws-side">
-        {portrait ? (
-          <>
-            <div className="tabs" role="tablist">
-              {(['views', 'camera', 'settings'] as const).map((t) => (
-                <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>
-                  {t === 'views' ? tr.workshop.viewsPanel : t === 'camera' ? tr.workshop.camera : tr.workshop.settings}
-                </button>
-              ))}
-              <button className="btn btn-icon btn-sm tab-eye" onClick={() => set({ hideViews: !hideViews })} aria-pressed={hideViews} title={tr.workshop.hideViews} aria-label={tr.workshop.hideViews}>
-                {hideViews ? <IconEyeOff /> : <IconEye />}
-              </button>
-            </div>
-            <div className="tab-body">
-              {tab === 'views' && <ViewsPanel compact />}
-              {tab === 'camera' && <CameraBar />}
-              {tab === 'settings' && (
-                <>
-                  <Settings />
-                  <div className="settings-files">
-                    <button className="btn btn-sm" onClick={() => setDialog('save')}><IconSave />{tr.workshop.save}</button>
-                    <button className="btn btn-sm" onClick={() => setDialog('share')}><IconShare />{tr.workshop.share}</button>
-                    <button className="btn btn-sm" onClick={() => setDialog('photo')}><IconCamera />{tr.workshop.photo}</button>
-                    <button className="btn btn-sm btn-danger" disabled={!count} onClick={() => setDialog('clear')}><IconTrash />{tr.workshop.clear}</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="side-head">
-              <h2>{tr.workshop.viewsPanel}</h2>
-              <button className={`btn btn-sm ${hideViews ? 'btn-primary' : ''}`} onClick={() => set({ hideViews: !hideViews })} aria-pressed={hideViews}>
-                {hideViews ? <IconEyeOff /> : <IconEye />}{tr.workshop.hideViews}
-              </button>
-            </div>
-            <ViewsPanel />
-            <details className="side-settings">
-              <summary><IconSliders />{tr.workshop.settings}</summary>
-              <Settings />
-              <p className="hint">{tr.workshop.keyboardHint}</p>
-            </details>
-          </>
-        )}
+        <section className="side-card">
+          <div className="side-head">
+            <h2>{tr.workshop.viewsPanel}</h2>
+            <button className={`btn btn-sm ${hideViews ? 'btn-primary' : ''}`} onClick={() => set({ hideViews: !hideViews })} aria-pressed={hideViews}
+              title={tr.workshop.hideViews}>
+              {hideViews ? <IconEyeOff /> : <IconEye />}<span className="side-head-label">{tr.workshop.hideViews}</span>
+            </button>
+          </div>
+          <ViewsPanel />
+        </section>
+        <section className="side-card">
+          <h2 className="side-title">{tr.workshop.camera}</h2>
+          <CameraBar />
+        </section>
+        <details className="side-card side-settings">
+          <summary><IconSliders />{tr.workshop.settings}</summary>
+          <Settings />
+          <p className="hint">{tr.workshop.keyboardHint}</p>
+        </details>
       </aside>
 
       <Dialogs kind={dialog} onClose={() => setDialog(null)} open={setDialog} />

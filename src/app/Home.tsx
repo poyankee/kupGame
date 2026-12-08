@@ -4,31 +4,25 @@ import { tr } from '../data/tr';
 import { HomeCubes } from './HomeCubes';
 import { hasWebGL } from './webgl';
 import { sfx } from '../game/sound';
-import {
-  IconBox, IconCalendar, IconCube, IconDrop, IconLayers, IconLock, IconNet, IconSearch, IconStar, IconTarget, IconTeacher,
-} from '../components/ui/Icons';
-import type { JSX } from 'react';
+import { IconCalendar, IconLock, IconStar, IconTarget, IconTeacher } from '../components/ui/Icons';
 
-interface ModuleCard {
-  id: 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6';
-  to?: string;
-  icon: (p: { width?: number; height?: number }) => JSX.Element;
-  hue: string;
-}
+const moduleIcons = import.meta.glob('../assets/modules/module-*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const iconFor = (n: number) => Object.entries(moduleIcons).find(([k]) => k.includes(`module-0${n}-`))?.[1];
 
-const MODULES: ModuleCard[] = [
-  { id: 'm1', to: '/atolye', icon: IconCube, hue: 'cyan' },
-  { id: 'm2', icon: IconSearch, hue: 'pink' },
-  { id: 'm3', icon: IconNet, hue: 'lime' },
-  { id: 'm4', icon: IconBox, hue: 'orange' },
-  { id: 'm5', icon: IconLayers, hue: 'violet' },
-  { id: 'm6', icon: IconDrop, hue: 'blue' },
+type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6';
+const MODULES: { id: ModuleId; to?: string }[] = [
+  { id: 'm1', to: '/atolye' },
+  { id: 'm2' },
+  { id: 'm3' },
+  { id: 'm4' },
+  { id: 'm5' },
+  { id: 'm6' },
 ];
 
 function Stars({ n }: { n: number }) {
   return (
-    <span className="stars" aria-label={`${n}/3`}>
-      {[0, 1, 2].map((i) => <IconStar key={i} filled={i < n} width={18} height={18} />)}
+    <span className="stars" aria-label={`${n}/3 yıldız`}>
+      {[0, 1, 2].map((i) => <IconStar key={i} filled={i < n} width={20} height={20} />)}
     </span>
   );
 }
@@ -42,65 +36,69 @@ export function Home() {
       <div className="home-inner">
         <section className="hero">
           <div className="hero-text">
-            <h1 className="hero-title">{nickname ? tr.home.hello(nickname) : tr.home.helloAnon}</h1>
+            <h1 className="sticker">
+              <span className="sticker-small">{tr.home.helloLine}</span>
+              <span className="sticker-big">{nickname ? `${nickname}!` : tr.home.helloAnonName}</span>
+              <i className="spark spark-1" aria-hidden="true" />
+              <i className="spark spark-2" aria-hidden="true" />
+            </h1>
             <p className="hero-sub">{tr.home.subtitle}</p>
           </div>
-          <div className="hero-cubes" aria-hidden="true">{webgl && <HomeCubes />}</div>
+          <div className="hero-stage" aria-hidden="true">
+            <div className="hero-platform" />
+            {webgl && <div className="hero-cubes"><HomeCubes /></div>}
+          </div>
         </section>
 
         <section aria-label={tr.home.modulesTitle} className="module-grid">
           {MODULES.map((m, i) => {
             const t = tr.modules[m.id];
             const p = progress[m.id] ?? { pct: 0, stars: 0 };
-            const I = m.icon;
             const inner = (
               <>
                 <div className="mc-top">
-                  <span className="mc-num display">{i + 1}</span>
-                  <span className="chip mc-tag">{t.tag}</span>
+                  <span className="mc-num">{String(i + 1).padStart(2, '0')}</span>
+                  <img className="mc-icon" src={iconFor(i + 1)} alt="" width={64} height={64} draggable={false} />
                 </div>
-                <div className="mc-icon"><I width={44} height={44} /></div>
                 <h2 className="mc-title">{t.title}</h2>
                 <p className="mc-text">{t.text}</p>
                 <div className="mc-foot">
                   {m.to ? (
                     <>
-                      <Stars n={p.stars} />
-                      <span className="mc-progress" aria-label={tr.home.progress(p.pct)}>
-                        <i style={{ width: `${p.pct}%` }} />
+                      <span className="mc-progress" role="img" aria-label={tr.home.progress(p.pct)}>
+                        <i style={{ width: `${Math.max(p.pct, 0)}%` }} />
+                        <b className="mc-pct">{tr.home.progress(p.pct)}</b>
                       </span>
-                      <span className="mc-pct">{tr.home.progress(p.pct)}</span>
+                      <Stars n={p.stars} />
                     </>
                   ) : (
-                    <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
+                    <span className="mc-soon"><IconLock width={16} height={16} />{tr.home.soon}</span>
                   )}
                 </div>
+                <span className="mc-tag">{t.tag}</span>
               </>
             );
+            const style = { ['--mc' as string]: `var(--module-${i + 1})` };
             return m.to ? (
-              <Link key={m.id} to={m.to} className={`module-card hue-${m.hue}`} onClick={() => sfx.ui()}>{inner}</Link>
+              <Link key={m.id} to={m.to} className="module-card" style={style} onClick={() => sfx.ui()}>{inner}</Link>
             ) : (
-              <div key={m.id} className={`module-card hue-${m.hue} is-locked`} aria-disabled="true" title={tr.home.locked}>{inner}</div>
+              <div key={m.id} className="module-card is-locked" style={style} aria-disabled="true" title={tr.home.locked}>{inner}</div>
             );
           })}
         </section>
 
         <section className="extra-grid">
-          <div className="extra-card daily is-locked" title={tr.home.locked}>
-            <IconCalendar width={36} height={36} />
-            <div><h2>{tr.home.dailyTitle}</h2><p>{tr.home.dailyText}</p></div>
-            <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
-          </div>
-          <div className="extra-card quiz is-locked" title={tr.home.locked}>
-            <IconTarget width={36} height={36} />
-            <div><h2>{tr.home.quizTitle}</h2><p>{tr.home.quizText}</p></div>
-            <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
-          </div>
-          <div className="extra-card teacher is-locked" title={tr.home.locked}>
-            <IconTeacher width={36} height={36} />
-            <div><h2>{tr.home.teacherTitle}</h2><p>{tr.home.teacherText}</p></div>
-            <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
-          </div>
+          {[
+            { k: 'daily', icon: IconCalendar, title: tr.home.dailyTitle, text: tr.home.dailyText },
+            { k: 'quiz', icon: IconTarget, title: tr.home.quizTitle, text: tr.home.quizText },
+            { k: 'teacher', icon: IconTeacher, title: tr.home.teacherTitle, text: tr.home.teacherText },
+          ].map(({ k, icon: I, title, text }) => (
+            <div key={k} className={`extra-card ${k} is-locked`} title={tr.home.locked}>
+              <span className="extra-icon"><I width={30} height={30} /></span>
+              <div className="extra-body"><h2>{title}</h2><p>{text}</p></div>
+              <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
+            </div>
+          ))}
         </section>
       </div>
     </div>

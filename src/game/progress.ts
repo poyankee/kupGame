@@ -21,7 +21,7 @@ export function levelProgress(xp: number): { level: number; cur: number; need: n
 }
 
 /** Unvan sınırları: 1–2 Çırak, 3–4 Kalfa, 5–7 Usta, 8–10 Mimar, 11–14 Baş Mimar, 15+ Efsane. */
-const TITLE_STARTS = [1, 3, 5, 8, 11, 15];
+export const TITLE_STARTS = [1, 3, 5, 8, 11, 15];
 
 export function titleIndex(level: number): number {
   let i = 0;

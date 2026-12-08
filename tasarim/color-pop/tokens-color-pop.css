@@ -1,0 +1,230 @@
+/* KÜP ATÖLYESİ — COLOR POP / GAME LAB
+   Bright, confident, age-appropriate visual system.
+   Apply with data-theme="light" or data-theme="dark".
+*/
+@import url("fonts/README-fonts.txt"); /* Informational only: bundle fonts locally; do not rely on this import. */
+
+:root {
+  --font-display: "Rubik", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  --radius-xs: 7px;
+  --radius-s: 11px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+
+  --btn-h: 46px;
+  --btn-depth: 4px;
+  --icon-btn: 46px;
+  --topbar-h: 70px;
+
+  --text-xs: 12px; --text-s: 14px; --text-m: 16px;
+  --text-l: 19px; --text-xl: 25px; --text-xxl: 38px;
+  --line-body: 1.48;
+  --tracking-display: -0.035em;
+
+  --ease-spring: cubic-bezier(.2,.85,.25,1.25);
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --dur-fast: 140ms;
+  --dur-m: 220ms;
+  --dur-slow: 420ms;
+
+  /* Fixed educational cube palette — do not theme-shift these values */
+  --cube-orange: #E69F00;
+  --cube-light-blue: #56B4E9;
+  --cube-green: #009E73;
+  --cube-yellow: #F0E442;
+  --cube-blue: #0072B2;
+  --cube-red: #D55E00;
+  --cube-pink: #CC79A7;
+  --cube-white: #F2F2F2;
+
+  /* Module identity colors */
+  --module-1: #1769F5;
+  --module-2: #E83E9B;
+  --module-3: #70C927;
+  --module-4: #FF9D24;
+  --module-5: #7557F6;
+  --module-6: #00AFC5;
+  --module-7: #F04D66;
+  --module-8: #13A88A;
+
+  --focus-ring: 0 0 0 3px rgba(0,174,222,.38);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F7FF;
+  --bg-grad-1: #E9F1FF;
+  --bg-grad-2: #FFF0F8;
+  --surface: #FFFFFF;
+  --surface-2: #F0F4FC;
+  --surface-3: #E4EBF8;
+  --border: #C9D5EA;
+  --text: #19264A;
+  --text-dim: #53627F;
+  --text-strong: #101B3A;
+
+  --accent: #1769F5;
+  --accent-dark: #0D4CC2;
+  --accent-ink: #FFFFFF;
+  --accent-2: #E83E9B;
+  --accent-2-dark: #B92676;
+  --accent-3: #70C927;
+  --accent-3-dark: #397C12;
+
+  --warn: #A95B00;
+  --danger: #C92F48;
+  --danger-dark: #9F2038;
+  --success: #087B58;
+
+  --btn-bg: #1769F5;
+  --btn-bg-dark: #0D4CC2;
+  --btn-text: #FFFFFF;
+
+  --glow: rgba(23,105,245,.16);
+  --glow-2: rgba(232,62,155,.14);
+  --shadow-card: 0 5px 16px rgba(31,55,110,.10);
+  --shadow-pop: 0 14px 34px rgba(31,55,110,.18);
+
+  --panel-paper: #FFFFFF;
+  --panel-line: #D7E1F2;
+  --panel-line-strong: #9FB2D1;
+  --panel-fill: #1769F5;
+  --panel-fill-stroke: #123B83;
+  --panel-text: #19264A;
+  --panel-back: #EAF0FC;
+  --panel-correct: #087B58;
+  --panel-wrong: #C92F48;
+  --panel-missing: #A95B00;
+  --panel-editable: #D9E9FF;
+
+  --scene-bg: #EDF3FF;
+  --scene-ground: #E3ECFC;
+  --scene-grid: #C7D6F0;
+  --scene-grid-strong: #91A9D0;
+  --scene-front: #1769F5;
+  --scene-edge-glow: #FFFFFF;
+  --scene-edge-glow-strength: 0;
+  --scene-ambient: 1.0;
+  --scene-sun: 1.25;
+  --scene-edge: #10234A;
+  --scene-edge-width: 1.35;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101638;
+  --bg-grad-1: #1A2460;
+  --bg-grad-2: #32164F;
+  --surface: #1A2450;
+  --surface-2: #232F66;
+  --surface-3: #304080;
+  --border: #48599A;
+  --text: #F4F6FF;
+  --text-dim: #B6C2E8;
+  --text-strong: #FFFFFF;
+
+  --accent: #39D9FF;
+  --accent-dark: #0BA8D6;
+  --accent-ink: #071B39;
+  --accent-2: #FF58B8;
+  --accent-2-dark: #D82D8C;
+  --accent-3: #B8F34A;
+  --accent-3-dark: #82C51C;
+
+  --warn: #FFD166;
+  --danger: #FF647C;
+  --danger-dark: #D83A5A;
+  --success: #4BE0A5;
+
+  --btn-bg: #39D9FF;
+  --btn-bg-dark: #0BA8D6;
+  --btn-text: #071B39;
+
+  --glow: rgba(57,217,255,.22);
+  --glow-2: rgba(255,88,184,.18);
+  --shadow-card: 0 6px 20px rgba(0,0,0,.25);
+  --shadow-pop: 0 16px 38px rgba(0,0,0,.42);
+
+  --panel-paper: #17234D;
+  --panel-line: #344B88;
+  --panel-line-strong: #5B73B7;
+  --panel-fill: #39D9FF;
+  --panel-fill-stroke: #07142D;
+  --panel-text: #F4F6FF;
+  --panel-back: #202F65;
+  --panel-correct: #4BE0A5;
+  --panel-wrong: #FF647C;
+  --panel-missing: #FFD166;
+  --panel-editable: #294B83;
+
+  --scene-bg: #101638;
+  --scene-ground: #151F49;
+  --scene-grid: #26366E;
+  --scene-grid-strong: #465A9B;
+  --scene-front: #39D9FF;
+  --scene-edge-glow: #39D9FF;
+  --scene-edge-glow-strength: .16;
+  --scene-ambient: .72;
+  --scene-sun: 1.2;
+  --scene-edge: #07142D;
+  --scene-edge-width: 1.35;
+}
+
+[data-presentation="true"] {
+  --btn-h: 60px;
+  --btn-depth: 5px;
+  --icon-btn: 60px;
+  --topbar-h: 86px;
+  --text-xs: 15px;
+  --text-s: 17px;
+  --text-m: 20px;
+  --text-l: 25px;
+  --text-xl: 34px;
+  --text-xxl: 50px;
+  --radius-m: 18px;
+  --radius-l: 24px;
+}
+
+/* Shared interaction language */
+.btn-pop {
+  min-height: var(--btn-h);
+  border: 0;
+  border-radius: var(--radius-s);
+  transform: translateY(0);
+  box-shadow: 0 var(--btn-depth) 0 var(--btn-bg-dark), 0 5px 12px rgba(12,30,70,.12);
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out),
+              filter var(--dur-fast) var(--ease-out);
+}
+.btn-pop:hover { filter: brightness(1.07) saturate(1.08); }
+.btn-pop:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-bg-dark);
+}
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.module-card {
+  border: 1px solid rgba(255,255,255,.38);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  isolation: isolate;
+}
+.module-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -18px -32px auto;
+  width: 112px;
+  height: 112px;
+  border: 2px solid rgba(255,255,255,.2);
+  border-radius: 28px;
+  transform: rotate(28deg);
+  pointer-events: none;
+}

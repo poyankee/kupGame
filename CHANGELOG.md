@@ -2,6 +2,12 @@
 
 ## [Yayınlanmadı]
 
+### Değişti
+- Yeni tasarım dili "Color Pop": canlı modül renkleri, çıkartma selamlama, paket ikonları, 12 küp avatarı, 8 altıgen rozet.
+- Ana sayfa: solda selamlama ve küp sahnesi, sağda 3×2 modül kartları, altta yardımcı kartlar.
+- M1: sol araç rayı, sağda Görünümler ve Kamera kartları, isimli renk paleti, yerçekimi anahtarı sahnede.
+- Profil: Avatarlar / Rozetler / Unvanlar sekmeleri. Seviye atlama kutlaması yenilendi.
+
 ### Eklendi
 - Proje altyapısı (Vite + React + TypeScript + Three.js), CI iş akışı.
 - Tasarım sistemi: Gece ve Gündüz temaları, sunum modu, tok "oyun" düğmeleri, gömülü Türkçe fontlar, Web Audio ses efektleri.

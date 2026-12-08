@@ -123,7 +123,7 @@ for (const theme of ['night', 'day']) {
     await page.locator('button[aria-label="Paylaş"]').click(); await wait(400);
     await shot(page, 'paylas-penceresi', theme, T);
     await page.keyboard.press('Escape');
-    await page.locator('button[aria-label="Temizle"]').click(); await wait(400);
+    await page.locator('.rail-clear').click(); await wait(400);
     await shot(page, 'temizle-onayi', theme, T);
     await page.keyboard.press('Escape');
     await page.locator('button[aria-label="Fotoğraf"]').click();

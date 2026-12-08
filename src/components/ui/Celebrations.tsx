@@ -4,7 +4,8 @@ import { useGame, type Celebration } from '../../game/store';
 import { sfx } from '../../game/sound';
 import { tr } from '../../data/tr';
 import { titleFor } from '../../game/progress';
-import { IconStar } from './Icons';
+import { IconTrophy } from './Icons';
+import { Badge } from '../../game/avatars';
 
 function Item({ c }: { c: Celebration }) {
   const dismiss = useGame((s) => s.dismissCelebration);
@@ -17,7 +18,7 @@ function Item({ c }: { c: Celebration }) {
   if (c.kind === 'xp') return <div className="celeb">{tr.xpGain(c.amount)}</div>;
   if (c.kind === 'badge')
     return (
-      <div className="celeb celeb-badge"><IconStar filled width={22} height={22} />{tr.badges.badgeEarned} {tr.badges[c.badge].name}</div>
+      <div className="celeb celeb-badge"><Badge id={c.badge} size={40} /><span>{tr.badges.badgeEarned}<b>{tr.badges[c.badge].name}</b></span></div>
     );
   return null;
 }
@@ -45,10 +46,10 @@ function LevelUp({ c }: { c: Extract<Celebration, { kind: 'level' }> }) {
   return (
     <div className="levelup" aria-live="assertive">
       <div className="levelup-inner">
-        <div className="display">{tr.profile.levelUp}</div>
-        <div style={{ fontWeight: 800, fontSize: 'var(--text-l)' }}>
-          {tr.profile.level(c.level)}{c.newTitle ? ` · ${tr.profile.newTitle(titleFor(c.level))}` : ''}
-        </div>
+        <span className="levelup-trophy"><IconTrophy width={40} height={40} /></span>
+        <span className="level-hex level-hex-lg num">{c.level}</span>
+        <div className="display levelup-title">{tr.profile.levelUp}</div>
+        {c.newTitle && <div className="levelup-sub">{tr.profile.newTitle(titleFor(c.level))}</div>}
       </div>
     </div>
   );

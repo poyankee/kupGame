@@ -1,16 +1,19 @@
 /*
- * Küp Atölyesi — tasarım sistemi.
+ * Küp Atölyesi — tasarım sistemi: "Color Pop / Game Lab" (tasarim/color-pop).
  * Renkler, gölgeler, köşeler ve boşluklar YALNIZCA burada tanımlanır.
  * Tema: <html data-theme="night|day">. Sunum modu: <html data-presentation="true">.
  * 3B sahne renkleri de buradan okunur (--scene-*).
+ * Not: küp paleti (theme/palette.ts) temadan bağımsızdır, burada değiştirilmez.
  */
 :root {
   --font-display: 'Rubik', 'Arial Black', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
 
-  --radius-s: 10px;
+  --radius-xs: 7px;
+  --radius-s: 11px;
   --radius-m: 16px;
-  --radius-l: 24px;
+  --radius-l: 22px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -21,143 +24,180 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  --btn-h: 44px;
-  --btn-depth: 5px;
-  --icon-btn: 44px;
-  --text-s: 13px;
-  --text-m: 15px;
-  --text-l: 19px;
-  --text-xl: 26px;
-  --text-xxl: 40px;
-  --topbar-h: 60px;
+  --btn-h: 46px;
+  --btn-depth: 4px;
+  --icon-btn: 46px;
+  --topbar-h: 70px;
 
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 120ms;
-  --dur-m: 240ms;
+  --text-xs: 12px;
+  --text-s: 14px;
+  --text-m: 16px;
+  --text-l: 19px;
+  --text-xl: 25px;
+  --text-xxl: 38px;
+  --line-body: 1.48;
+  --tracking-display: -0.035em;
+
+  --ease-spring: cubic-bezier(0.2, 0.85, 0.25, 1.25);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-m: 220ms;
+  --dur-slow: 420ms;
+
+  /* Modül kimlik renkleri (küp paletinden ayrı) */
+  --module-1: #1769f5;
+  --module-2: #e83e9b;
+  --module-3: #5fb81f;
+  --module-4: #ff8a14;
+  --module-5: #7557f6;
+  --module-6: #00a3b8;
+  --module-7: #f04d66;
+  --module-8: #13a88a;
+
+  /* Kutlama "çıkartma" sarısı */
+  --sticker: #ffd23f;
+  --sticker-dark: #d79c00;
+  --sticker-ink: #1a1440;
+
+  --focus-ring: 0 0 0 3px rgba(0, 174, 222, 0.55);
 }
 
 /* ---------- GECE (kişisel cihazlarda varsayılan) ---------- */
 :root,
 [data-theme='night'] {
   color-scheme: dark;
-  --bg: #120f2e;
-  --bg-grad-1: #1b1550;
-  --bg-grad-2: #0b0a1f;
-  --surface: #221c55;
-  --surface-2: #2d2570;
-  --surface-3: #3a3190;
-  --border: rgba(160, 150, 255, 0.18);
-  --text: #f4f2ff;
-  --text-dim: #b7b0e8;
+  --bg: #101638;
+  --bg-grad-1: #1a2460;
+  --bg-grad-2: #32164f;
+  --surface: #1a2450;
+  --surface-2: #232f66;
+  --surface-3: #304080;
+  --border: #3c4d8f;
+  --text: #f4f6ff;
+  --text-dim: #b6c2e8;
   --text-strong: #ffffff;
 
-  --accent: #22e4ff;       /* camgöbeği */
-  --accent-dark: #0a8fb3;
-  --accent-ink: #062a3a;
-  --accent-2: #ff4fb4;     /* pembe */
-  --accent-2-dark: #b0237a;
-  --accent-3: #c6ff3d;     /* limon yeşili */
-  --accent-3-dark: #79a90f;
-  --warn: #ffb020;
-  --danger: #ff5a6a;
-  --danger-dark: #b52637;
-  --success: #3dffa0;
+  --accent: #39d9ff;
+  --accent-dark: #0ba8d6;
+  --accent-ink: #071b39;
+  --accent-2: #ff58b8;
+  --accent-2-dark: #c92883;
+  --accent-3: #b8f34a;
+  --accent-3-dark: #7fbf1a;
+  --warn: #ffd166;
+  --danger: #ff647c;
+  --danger-dark: #c9304f;
+  --success: #4be0a5;
 
-  --btn-bg: #3a3190;
-  --btn-bg-dark: #1f1960;
+  --btn-bg: #304080;
+  --btn-bg-dark: #1b2556;
   --btn-text: #ffffff;
 
-  --glow: 0 0 18px rgba(34, 228, 255, 0.45);
-  --glow-2: 0 0 18px rgba(255, 79, 180, 0.45);
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 0 3px rgba(57, 217, 255, 0.28), 0 0 18px rgba(57, 217, 255, 0.3);
+  --glow-2: 0 0 18px rgba(255, 88, 184, 0.35);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 16px 38px rgba(0, 0, 0, 0.42);
+  --card-outline: rgba(255, 255, 255, 0.1);
 
   /* Görünüm panelleri: mimari plan (blueprint) */
-  --panel-paper: #0f3f8c;
-  --panel-line: rgba(180, 220, 255, 0.22);
-  --panel-line-strong: rgba(200, 230, 255, 0.55);
-  --panel-fill: #e9f6ff;
-  --panel-fill-stroke: #ffffff;
-  --panel-text: #e6f3ff;
-  --panel-back: linear-gradient(135deg, #2d2570, #1b1550);
+  --panel-paper: #17234d;
+  --panel-line: #344b88;
+  --panel-line-strong: #5b73b7;
+  --panel-fill: #39d9ff;
+  --panel-fill-stroke: #07142d;
+  --panel-text: #f4f6ff;
+  --panel-back: linear-gradient(135deg, #e83e9b, #7557f6);
+  --panel-correct: #4be0a5;
+  --panel-wrong: #ff647c;
+  --panel-missing: #ffd166;
+  --panel-editable: #294b83;
 
   /* 3B sahne */
-  --scene-bg: #14113a;
-  --scene-ground: #1d1852;
-  --scene-grid: #4c43b8;
-  --scene-grid-strong: #7d73ff;
-  --scene-front: #22e4ff;
-  --scene-edge-glow: #7ff3ff;
-  --scene-edge-glow-strength: 0.55;
-  --scene-ambient: 0.55;
-  --scene-sun: 1.6;
+  --scene-bg: #101638;
+  --scene-ground: #151f49;
+  --scene-grid: #2c3d7a;
+  --scene-grid-strong: #5368b0;
+  --scene-front: #39d9ff;
+  --scene-edge-glow: #39d9ff;
+  --scene-edge-glow-strength: 0.16;
+  --scene-ambient: 0.72;
+  --scene-sun: 1.45;
+  --scene-edge: #07142d;
 }
 
 /* ---------- GÜNDÜZ (sunum modunda varsayılan) ---------- */
 [data-theme='day'] {
   color-scheme: light;
-  --bg: #eef2ff;
-  --bg-grad-1: #ffffff;
-  --bg-grad-2: #dfe6ff;
+  --bg: #f4f7ff;
+  --bg-grad-1: #e9f1ff;
+  --bg-grad-2: #fff0f8;
   --surface: #ffffff;
-  --surface-2: #f1f3ff;
-  --surface-3: #e2e6ff;
-  --border: rgba(30, 30, 90, 0.14);
-  --text: #1b1a3a;
-  --text-dim: #555a86;
-  --text-strong: #0c0b26;
+  --surface-2: #f0f4fc;
+  --surface-3: #e4ebf8;
+  --border: #c9d5ea;
+  --text: #19264a;
+  --text-dim: #53627f;
+  --text-strong: #101b3a;
 
-  --accent: #0077ff;
-  --accent-dark: #0049a8;
+  --accent: #1769f5;
+  --accent-dark: #0d4cc2;
   --accent-ink: #ffffff;
-  --accent-2: #ff2e88;
-  --accent-2-dark: #b80b5a;
-  --accent-3: #12b85b;
-  --accent-3-dark: #0a7a3b;
-  --warn: #f08a00;
-  --danger: #e8253d;
-  --danger-dark: #9c1123;
-  --success: #12b85b;
+  --accent-2: #e83e9b;
+  --accent-2-dark: #b92676;
+  --accent-3: #70c927;
+  --accent-3-dark: #397c12;
+  --warn: #a95b00;
+  --danger: #c92f48;
+  --danger-dark: #9f2038;
+  --success: #087b58;
 
   --btn-bg: #ffffff;
-  --btn-bg-dark: #b9c1e8;
-  --btn-text: #1b1a3a;
+  --btn-bg-dark: #c4d0e8;
+  --btn-text: #19264a;
 
-  --glow: 0 0 0 transparent;
-  --glow-2: 0 0 0 transparent;
-  --shadow-card: 0 8px 24px rgba(30, 40, 120, 0.12);
-  --shadow-pop: 0 18px 50px rgba(30, 40, 120, 0.25);
+  --glow: 0 0 0 3px rgba(23, 105, 245, 0.22);
+  --glow-2: 0 0 0 3px rgba(232, 62, 155, 0.2);
+  --shadow-card: 0 5px 16px rgba(31, 55, 110, 0.1);
+  --shadow-pop: 0 14px 34px rgba(31, 55, 110, 0.18);
+  --card-outline: rgba(16, 27, 58, 0.06);
 
   /* Görünüm panelleri: kareli defter */
-  --panel-paper: #fffdf6;
-  --panel-line: rgba(70, 120, 200, 0.22);
-  --panel-line-strong: rgba(70, 120, 200, 0.55);
-  --panel-fill: #2b3a8f;
-  --panel-fill-stroke: #18215c;
-  --panel-text: #2b3a8f;
-  --panel-back: linear-gradient(135deg, #0077ff, #6a3cff);
+  --panel-paper: #ffffff;
+  --panel-line: #d7e1f2;
+  --panel-line-strong: #9fb2d1;
+  --panel-fill: #1769f5;
+  --panel-fill-stroke: #123b83;
+  --panel-text: #19264a;
+  --panel-back: linear-gradient(135deg, #1769f5, #7557f6);
+  --panel-correct: #087b58;
+  --panel-wrong: #c92f48;
+  --panel-missing: #a95b00;
+  --panel-editable: #d9e9ff;
 
-  --scene-bg: #dfe8ff;
-  --scene-ground: #f7f9ff;
-  --scene-grid: #b4c0ea;
-  --scene-grid-strong: #6f82d6;
-  --scene-front: #ff2e88;
+  --scene-bg: #edf3ff;
+  --scene-ground: #e3ecfc;
+  --scene-grid: #c2d2ee;
+  --scene-grid-strong: #8aa3cc;
+  --scene-front: #1769f5;
   --scene-edge-glow: #ffffff;
   --scene-edge-glow-strength: 0;
-  --scene-ambient: 0.85;
-  --scene-sun: 1.9;
+  --scene-ambient: 1;
+  --scene-sun: 1.5;
+  --scene-edge: #10234a;
 }
 
 /* ---------- SUNUM MODU (akıllı tahta) ---------- */
 [data-presentation='true'] {
   --btn-h: 60px;
+  --btn-depth: 5px;
   --icon-btn: 60px;
-  --btn-depth: 6px;
-  --text-s: 16px;
-  --text-m: 19px;
-  --text-l: 24px;
-  --text-xl: 32px;
-  --text-xxl: 52px;
-  --topbar-h: 76px;
+  --topbar-h: 86px;
+  --text-xs: 15px;
+  --text-s: 17px;
+  --text-m: 20px;
+  --text-l: 25px;
+  --text-xl: 34px;
+  --text-xxl: 50px;
+  --radius-m: 18px;
+  --radius-l: 24px;
 }

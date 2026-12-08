@@ -25,6 +25,7 @@ for (let x = 1; x <= 4; x++) for (let z = 1; z <= 4; z++) if (x === 1 || x === 4
 put(1, 2, 1, 3); put(4, 2, 1, 3); put(1, 2, 4, 5); put(4, 2, 4, 5); put(2, 0, 2, 2); put(3, 0, 3, 6);
 
 const shots = [
+  { name: 'tablet', viewport: { width: 1280, height: 800 }, scale: 1 },
   { name: 'telefon', viewport: { width: 390, height: 844 }, scale: 2 },
   { name: 'tahta', viewport: { width: 1920, height: 1080 }, scale: 1 },
 ];

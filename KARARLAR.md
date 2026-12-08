@@ -20,3 +20,12 @@ Planda (PROJE_PLANI.md) olmayan ya da plandan sapan kararlar. Her satır bir kar
 - **Playwright testleri** (`e2e/smoke.mjs`, `scripts/screenshots.mjs`) bağımlılık olarak eklenmedi; sistemde kurulu Playwright ile çalışır. CI şimdilik birim testleri ve derlemeyi çalıştırır.
 - **Paylaşım linki biçimi:** `#/atolye?y=<lz-string>`; kod içinde `{ v: 1, w, d, g: [x, y, z, renk, …] }`. Bozuk link hata vermez, nazik bir uyarı gösterir.
 - **8. renk "beyaz":** Okabe–Ito paletindeki siyah, koyu temada görünmediği için beyazla değiştirildi.
+
+## Color Pop tasarımı
+
+- **Tasarım dili "Color Pop / Game Lab" benimsendi** (kaynak: `tasarim/color-pop/`). Paketteki açık/koyu tema bizim Gündüz/Gece temamıza eşlendi; renk ve ölçüler yalnızca `src/theme/tokens.css` içinde. Küp paleti (Okabe–Ito + beyaz) değişmedi.
+- **Paket ikonları** `src/components/ui/packIcons.ts` dosyasına gömüldü (49 ikon, `currentColor`). Pakette karşılığı olmayan 7 ikon (tam ekrandan çık, eksi, sola/sağa çevir, göz kapalı, açınım, yıldız) aynı çizgi kalınlığıyla elle çizildi.
+- **Rozet sembolleri:** Paketteki 8 rozet aynı altıgen çerçeveyi kullandığından, ayırt edilebilsinler diye ortalarına bir ikon bindirildi (Mimar = küp, Keskin Göz = göz, Ayna Avcısı = çevir, Katlama Ustası = açınım, Kural Kâşifi = ızgara, Litre Ustası = damla, Şimşek = şimşek, Kararlı = takvim). Kazanılmamış rozetler gri gösterilir.
+- **M1 yatay düzeni** pakettekine göre üç sütun: solda araç rayı (araçlar, geri al/yinele, çevir, örnek/kaydet/paylaş/fotoğraf, Temizle), ortada sahne, sağda Görünümler ve Kamera kartları. Ekran genişliği 1100 px'in altına inince ray yalnızca ikonlara daralır. Dikey (telefon) düzen sekmeli olarak kaldı.
+- **Profil penceresi** Avatarlar / Rozetler / Unvanlar sekmelerine bölündü; Unvanlar sekmesi altı unvanı seviye aralıklarıyla ve "Şu an" etiketiyle gösterir.
+- **Seviye kutlaması** kupa + altıgen seviye rozeti olarak yeniden çizildi; süre yine 1 saniye ve tıklamayı engellemiyor.
