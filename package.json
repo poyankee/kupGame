@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "node e2e/smoke.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "design-shots": "node scripts/design-shots.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
