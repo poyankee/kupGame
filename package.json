@@ -15,7 +15,8 @@
     "design-shots": "node scripts/design-shots.mjs",
     "release": "node scripts/release.mjs",
     "test:php": "php server/tests/run.php",
-    "check-dist": "node scripts/check-dist.mjs"
+    "check-dist": "node scripts/check-dist.mjs",
+    "kurulum-paketi": "node scripts/kurulum-paketi.mjs"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",

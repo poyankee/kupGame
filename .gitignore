@@ -11,3 +11,5 @@ test-results/
 playwright-report/
 screenshots/tmp/
 .DS_Store
+.kurulum-tmp/
+out/
