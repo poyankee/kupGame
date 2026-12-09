@@ -51,7 +51,7 @@ function NetVisual({ q, show }: { q: Question; show: boolean }) {
   return <NetScene faces={q.visual.faces} fold={fold} labels={q.type === 'T6'} grid />;
 }
 
-function Visual({ q, show, cam }: { q: Question; show: boolean; cam: { target: CamTarget; seq: number } }) {
+export function Visual({ q, show, cam }: { q: Question; show: boolean; cam: { target: CamTarget; seq: number } }) {
   const v = q.visual;
   if (q.reveal && !show) return <div className="quiz-placeholder"><IconTarget /></div>;
   if (v.kind === 'structure') return <StructureScene structure={v.s} camera={cam} enableRotate={v.rotatable || show} height={v.rows} />;
@@ -65,7 +65,7 @@ function Visual({ q, show, cam }: { q: Question; show: boolean; cam: { target: C
 /* ------------------------------------------------------------------ */
 type Done = (correct: boolean) => void;
 
-function ChoiceAnswer({ q, done, locked }: { q: Extract<Question, { kind: 'choice' }>; done: Done; locked: boolean }) {
+export function ChoiceAnswer({ q, done, locked }: { q: Extract<Question, { kind: 'choice' }>; done: Done; locked: boolean }) {
   const [pick, setPick] = useState<number | null>(null);
   return (
     <div className={`choice-grid${q.options[0]?.kind === 'text' ? ' choice-signs' : ''}`}>

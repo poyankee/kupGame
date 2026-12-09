@@ -23,6 +23,7 @@
     "@fontsource/rubik": "^5.3.1",
     "@react-three/fiber": "^9.8.2",
     "lz-string": "^1.5.0",
+    "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",

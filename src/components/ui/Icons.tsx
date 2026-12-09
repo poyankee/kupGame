@@ -73,6 +73,7 @@ export const IconMenu = pack('menu');
 
 // Pakette olmayanlar
 export const IconExitFullscreen = (p: P) => (<svg {...base(p)}><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" /></svg>);
+export const IconCopy = (p: P) => (<svg {...base(p)}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h9" /></svg>);
 export const IconMinus = (p: P) => (<svg {...base(p)}><path d="M5 12h14" /></svg>);
 export const IconRotL = (p: P) => (<svg {...base(p)}><path d="M4 12a8 8 0 1 0 2.3-5.7" /><path d="M4 3v5h5" /></svg>);
 export const IconRotR = (p: P) => (<svg {...base(p)}><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 3v5h-5" /></svg>);

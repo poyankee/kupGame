@@ -18,6 +18,8 @@ import { VolumeLab } from '../modules/m5-volume/VolumeLab';
 import { UnitsLab } from '../modules/m6-units/UnitsLab';
 import { Quiz } from '../quiz/Quiz';
 import { Daily } from '../daily/Daily';
+import { Teacher } from '../teacher/Teacher';
+import { Task } from '../teacher/Task';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -61,6 +63,8 @@ export function App() {
             <Route path="/birimler" element={<UnitsLab />} />
             <Route path="/test" element={<Quiz />} />
             <Route path="/gunun-yapisi" element={<Daily />} />
+            <Route path="/ogretmen" element={<Teacher />} />
+            <Route path="/gorev" element={<Task />} />
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
