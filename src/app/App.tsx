@@ -16,6 +16,8 @@ import { NetLab } from '../modules/m3-nets/NetLab';
 import { FillCompare } from '../modules/m4-fill/FillCompare';
 import { VolumeLab } from '../modules/m5-volume/VolumeLab';
 import { UnitsLab } from '../modules/m6-units/UnitsLab';
+import { Quiz } from '../quiz/Quiz';
+import { Daily } from '../daily/Daily';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -57,6 +59,8 @@ export function App() {
             <Route path="/doldur" element={<FillCompare />} />
             <Route path="/hacim" element={<VolumeLab />} />
             <Route path="/birimler" element={<UnitsLab />} />
+            <Route path="/test" element={<Quiz />} />
+            <Route path="/gunun-yapisi" element={<Daily />} />
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

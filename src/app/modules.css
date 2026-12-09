@@ -3,6 +3,7 @@
  * Renkler ve ölçüler tokens.css'ten gelir.
  * =================================================================== */
 .mod { height: 100%; display: grid; grid-template-rows: auto auto 1fr; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); min-height: 0; }
+.mod-notabs { grid-template-rows: auto 1fr; }
 .mod-head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; min-width: 0; }
 .mod-back { margin-bottom: 0; }
 .mod-title { font-size: var(--text-xl); color: var(--text-strong); display: flex; align-items: center; gap: 10px; }
@@ -258,3 +259,30 @@ select.select, input.text {
 .numfield, .numfield > *, .numfield-row { min-width: 0; }
 .numfield input { width: 100%; }
 .numfield .btn { flex: none; padding: 0 14px; }
+
+/* M7 Test */
+.quiz-setup, .results { max-width: 900px; margin: 0 auto; display: grid; gap: var(--space-3); padding-bottom: var(--space-5); }
+.kaz-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); }
+.kaz-opt { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: var(--radius-m); border: 2px solid var(--border); background: var(--surface-2); cursor: pointer; }
+.kaz-opt input { grid-row: span 2; width: 22px; height: 22px; accent-color: var(--accent); }
+.kaz-opt b { font-family: var(--font-display); }
+.kaz-opt span { font-size: var(--text-s); color: var(--text-dim); font-weight: 700; }
+.kaz-opt.is-on { border-color: var(--accent); }
+.teacher-banner { grid-auto-flow: column; justify-content: start; align-items: center; background: color-mix(in srgb, var(--module-8) 25%, var(--surface)); }
+.quiz-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-dim); opacity: 0.4; }
+.quiz-placeholder svg { width: 120px; height: 120px; }
+.quiz-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.quiz-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-3), var(--accent)); transition: width var(--dur-slow) var(--ease-out); }
+.choice-signs { grid-template-columns: repeat(3, 1fr); }
+.choice-signs .choice { font-size: 34px; }
+.choice .netsvg { max-height: 120px; }
+.results-head { grid-template-columns: auto 1fr; align-items: center; color: var(--sticker); }
+.results-head .big-number { color: var(--text-strong); }
+.kaz-row { display: grid; grid-template-columns: minmax(160px, 1.2fr) 2fr auto auto; gap: var(--space-2); align-items: center; }
+.kaz-name { font-size: var(--text-s); }
+.kaz-name b { font-family: var(--font-display); }
+.kaz-bar { height: 14px; border-radius: 7px; background: var(--surface-3); overflow: hidden; }
+.kaz-bar i { display: block; height: 100%; background: var(--success); border-radius: 7px; }
+.kaz-bar i.is-mid { background: var(--warn); }
+.kaz-bar i.is-low { background: var(--danger); }
+@media (max-width: 600px) { .kaz-row { grid-template-columns: 1fr auto; } .kaz-bar { grid-column: 1 / -1; } }

@@ -21,7 +21,7 @@ export function ModuleShell<T extends string>({
   aside?: ReactNode;
 }) {
   return (
-    <div className="mod" style={{ ['--mc' as string]: `var(--module-${color})` }}>
+    <div className={`mod${tabs ? "" : " mod-notabs"}`} style={{ ['--mc' as string]: `var(--module-${color})` }}>
       <header className="mod-head">
         <Link to="/" className="btn btn-icon btn-sm mod-back" aria-label={tr.topbar.home} title={tr.topbar.home}><IconHome /></Link>
         <h1 className="mod-title">{title}</h1>

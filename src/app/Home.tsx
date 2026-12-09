@@ -4,6 +4,7 @@ import { tr } from '../data/tr';
 import { HomeCubes } from './HomeCubes';
 import { hasWebGL } from './webgl';
 import { sfx } from '../game/sound';
+import { dateKey } from '../daily/streak';
 import { IconCalendar, IconLock, IconStar, IconTarget, IconTeacher } from '../components/ui/Icons';
 
 const moduleIcons = import.meta.glob('../assets/modules/module-*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -30,6 +31,7 @@ function Stars({ n }: { n: number }) {
 export function Home() {
   const nickname = useGame((s) => s.nickname);
   const progress = useGame((s) => s.progress);
+  const dailyDone = useGame((s) => s.dailyDone.includes(dateKey(new Date())));
   const webgl = hasWebGL();
   return (
     <div className="home">
@@ -89,15 +91,15 @@ export function Home() {
 
         <section className="extra-grid">
           {[
-            { k: 'daily', icon: IconCalendar, title: tr.home.dailyTitle, text: tr.home.dailyText },
-            { k: 'quiz', icon: IconTarget, title: tr.home.quizTitle, text: tr.home.quizText },
-            { k: 'teacher', icon: IconTeacher, title: tr.home.teacherTitle, text: tr.home.teacherText },
-          ].map(({ k, icon: I, title, text }) => (
-            <div key={k} className={`extra-card ${k} is-locked`} title={tr.home.locked}>
+            { k: 'daily', to: '/gunun-yapisi', icon: IconCalendar, title: tr.home.dailyTitle, text: tr.home.dailyText, chip: dailyDone ? tr.home.dailyDone : tr.home.play },
+            { k: 'quiz', to: '/test', icon: IconTarget, title: tr.home.quizTitle, text: tr.home.quizText, chip: tr.home.play },
+            { k: 'teacher', to: '/ogretmen', icon: IconTeacher, title: tr.home.teacherTitle, text: tr.home.teacherText, chip: tr.home.open },
+          ].map(({ k, to, icon: I, title, text, chip }) => (
+            <Link key={k} to={to} className={`extra-card ${k}`} onClick={() => sfx.ui()}>
               <span className="extra-icon"><I width={30} height={30} /></span>
               <div className="extra-body"><h2>{title}</h2><p>{text}</p></div>
-              <span className="chip"><IconLock width={14} height={14} />{tr.home.soon}</span>
-            </div>
+              <span className="chip">{chip}</span>
+            </Link>
           ))}
         </section>
       </div>
