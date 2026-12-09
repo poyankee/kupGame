@@ -120,8 +120,9 @@ $T0 = 1_800_000_000;
 // ---------------------------------------------------------------
 section('Zip girdi denetimi');
 foreach (['index.html', 'assets/a-1234abcd.js', 'assets/x.woff2', 'assets/sub/'] as $n) ok(Updater::badEntry($n) === null, "kabul: $n");
-foreach (['../evil.js', 'assets/../../x.js', '/etc/passwd.txt', 'C:/x.js', 'a\\b.js', 'x.php', 'a/b.phtml', '.htaccess', 'assets/.htaccess', 'shell.php.js', 'noext', 'guncelle/ping.js', 'a//b.js'] as $n) {
-    ok(Updater::badEntry($n) !== null, "red: $n (" . (Updater::badEntry($n) ?? '-') . ')');
+foreach (['../evil.js', 'assets/../../x.js', '/etc/passwd.txt', 'C:/x.js', 'a\\b.js', 'x.php', 'a/b.phtml', '.htaccess', 'assets/.htaccess', 'shell.php.js', 'noext', 'guncelle/ping.js', 'a//b.js',
+    'kup-guncelleyici/lib.js', 'assets/a b.js', "assets/a\nb.js", 'assets/ş.js', 'assets/%2e%2e.js', str_repeat('a', 210) . '.js', 'x.PHP', 'x.phar', 'y.pl.css'] as $n) {
+    ok(Updater::badEntry($n) !== null, 'red: ' . json_encode($n, JSON_UNESCAPED_UNICODE) . ' (' . (Updater::badEntry($n) ?? '-') . ')');
 }
 
 // ---------------------------------------------------------------
@@ -154,6 +155,10 @@ $cases = [
     'eksik index.html' => fn () => $gh->publish('2.0.0', array_diff_key(appEntries('2.0.0', 'index-CCCCCCCC.js'), ['index.html' => 1])),
     'sürüm uyuşmazlığı' => fn () => $gh->publish('2.0.0', appEntries('1.9.9', 'index-CCCCCCCC.js')),
 ];
+$many = appEntries('2.0.0', 'index-CCCCCCCC.js');
+for ($i = 0; $i < 3001; $i++) $many["assets/x$i.txt"] = 'x';
+$cases['3000\'den fazla dosya'] = fn () => $gh->publish('2.0.0', $many);
+$cases['izinsiz karakterli ad'] = fn () => $gh->publish('2.0.0', appEntries('2.0.0', 'index-CCCCCCCC.js') + ['assets/a b.js' => 'x']);
 $t = $T0 + 5000;
 foreach ($cases as $name => $prep) {
     $prep();
@@ -214,6 +219,7 @@ section('Yönetici anahtarı');
 $u = $mk();
 ok(!$u->hasKey() && $u->setupOpen(), 'başta anahtar yok, kurulum açık');
 ok(expectFail(fn () => $u->setupKey('kisa')) !== null, 'kısa anahtar reddedildi');
+ok(expectFail(fn () => $u->setupKey('123456789')) !== null, '9 karakter reddedildi (en az 10)');
 $u->setupKey('dogru-anahtar-123');
 ok($u->hasKey() && !$u->setupOpen(), 'anahtar oluştu, kurulum kalıcı kilitlendi');
 ok(expectFail(fn () => $u->setupKey('baska-anahtar-999')) !== null, 'ikinci kurulum reddedildi');
@@ -223,6 +229,15 @@ for ($i = 0; $i < 5; $i++) $u->verifyKey('yanlis', '2.2.2.2');
 ok(expectFail(fn () => $u->verifyKey('dogru-anahtar-123', '2.2.2.2')) !== null, '5 hatalı denemeden sonra kilit');
 ok($u->verifyKey('dogru-anahtar-123', '1.1.1.1'), 'başka IP etkilenmedi');
 ok($mk($T0 + 901)->verifyKey('dogru-anahtar-123', '2.2.2.2'), '15 dakika sonra kilit kalktı');
+$v = $mk($T0 + 2000);
+for ($i = 0; $i < 30; $i++) $v->verifyKey('yanlis', "10.0.0.$i");
+ok(expectFail(fn () => $v->verifyKey('dogru-anahtar-123', '9.9.9.9')) !== null, 'farklı IP\'lerden toplam 30 hata → herkese geçici kilit');
+ok($mk($T0 + 4000)->verifyKey(str_repeat('x', 5000), '8.8.8.8') === false, 'çok uzun anahtar reddedilir, hata vermez');
+clearstatcache();
+ok((fileperms("$root/priv/data/admin.json") & 0777) === 0600, 'admin.json yalnızca sahibine açık (0600)');
+ok((fileperms("$root/priv/data") & 0777) === 0700, 'data/ klasörü yalnızca sahibine açık (0700)');
+$u->log("sahte\n2026-01-01 00:00:00  Kuruldu: v9.9.9");
+ok(!str_contains(implode("\n", $u->logTail(3)), "\n2026-01-01"), 'log satırı sahteciliği engellendi');
 rr($root);
 [$root, $gh, $mk] = env($T0);
 $mk();

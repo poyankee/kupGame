@@ -32,7 +32,7 @@ Her şey tabletten, hosting panelinin **Dosya Yöneticisi** ile yapılabilir.
    "Dosyaların üzerine yazılsın mı?" diye sorarsa **evet** de.
 5. Yüklediğin zip'i ve alt alan adı klasöründeki **`kontrol.php`'yi sil**.
 6. Tarayıcıda **`https://kup.siten.com/#/yonetim`** adresini aç.
-   - **Yönetici anahtarını oluştur:** en az 8 karakter, tahmin edilmesi zor. Bir yere not et.
+   - **Yönetici anahtarını oluştur:** en az 10 karakter, tahmin edilmesi zor. Bir yere not et.
    - Bu ekran kurulumdan sonraki **24 saat** içinde ve **yalnızca bir kez** açıktır; anahtar oluşunca kalıcı olarak kilitlenir.
 7. Anahtarla giriş yap. **Sunucu gereksinimleri** listesinin tamamı yeşil olmalı.
 
@@ -51,6 +51,15 @@ Site hiç açılmasa da güncellensin istersen panelde **Cron Jobs** bölümüne
 ```
 php /home/KULLANICI/kup.siten.com/guncelle/ping.php
 ```
+
+## Sunucu dosyalarını güncellemek (nadiren)
+Güncelleyici güvenlik gereği `.php` ve `.htaccess` dosyalarını kendisi değiştiremez. Bunlar değiştiğinde sürüm notunda yazar
+ve sana `sunucu-guncelleme-*.zip` verilir: ilk kurulumdaki gibi ev klasörüne yükleyip ayıkla (üzerine yaz). Uygulama dosyalarına dokunmaz.
+
+## Güvenlik notları
+- Siteyi kim güncelleyebilir? GitHub deposuna sürüm yayınlayabilen herkes. **GitHub hesabında iki adımlı doğrulamayı (2FA) aç.**
+- Yönetici anahtarı sunucuda yalnızca hash olarak durur; 15 dakikada IP başına 5, toplamda 30 hatalı denemeden sonra giriş geçici olarak kapanır.
+- Yönetim sayfası yalnızca HTTPS'te ve yalnızca aynı siteden gelen isteklerle çalışır.
 
 ## Sorun çıkarsa
 - **Anahtarı unuttum / kurulum süresi doldu:** Dosya Yöneticisi'nde `kup-guncelleyici/data` klasörünü sil, `#/yonetim`'i yeniden aç (24 saatlik kurulum penceresi yeniden başlar).

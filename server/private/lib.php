@@ -23,6 +23,11 @@ const KU_KEEP_BACKUPS = 3;
 const KU_MAX_FAILS = 5;               // 15 dakikada en fazla 5 hatalı anahtar denemesi
 const KU_FAIL_WINDOW = 900;
 const KU_SETUP_WINDOW = 86400;        // ilk anahtar, kurulumdan sonraki 24 saat içinde belirlenebilir
+const KU_MAX_FAILS_ALL = 30;          // tüm IP'ler toplamı: 15 dakikada 30 hatalı denemeden sonra herkese kilit
+const KU_MAX_DOWNLOAD = 50 * 1024 * 1024;   // indirilen zip en fazla 50 MB
+const KU_MAX_UNPACKED = 200 * 1024 * 1024;  // açılmış toplam boyut en fazla 200 MB (zip bombasına karşı)
+const KU_MAX_ENTRIES = 3000;
+const KU_MIN_KEY = 10;
 
 final class UpdateError extends RuntimeException {}
 
@@ -61,6 +66,9 @@ function ku_http_curl(?string $token = null): callable
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_MAXFILESIZE => KU_MAX_DOWNLOAD,
         ];
         if ($saveTo !== null) {
             $fh = fopen($saveTo, 'wb');
@@ -94,8 +102,12 @@ final class Updater
     ) {
         $this->http = $http ?? ku_http_curl($cfg['token'] ?: null);
         foreach (['tmp', 'staging', 'backups', 'data'] as $d) {
-            if (!is_dir("$priv/$d")) @mkdir("$priv/$d", 0755, true);
+            if (!is_dir("$priv/$d")) @mkdir("$priv/$d", 0700, true);
         }
+        // Paylaşımlı sunucuda diğer hesaplar okuyamasın: güncelleyici klasörü yalnızca bu hesaba açık.
+        @chmod($priv, 0700);
+        @chmod("$priv/data", 0700);
+        foreach (glob("$priv/data/*") ?: [] as $f) @chmod($f, 0600);
         $this->protectDir($priv);
         if (!is_file("$priv/data/installed_at")) @file_put_contents("$priv/data/installed_at", (string) $this->time());
     }
@@ -124,12 +136,14 @@ final class Updater
         $p = "{$this->priv}/$file";
         $tmp = $p . '.tmp' . bin2hex(random_bytes(3));
         file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        @chmod($tmp, 0600);
         rename($tmp, $p);
     }
 
     public function log(string $msg): void
     {
-        $line = date('Y-m-d H:i:s', $this->time()) . '  ' . $msg . "\n";
+        $msg = (string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $msg); // satır sahteciliğine karşı
+        $line = date('Y-m-d H:i:s', $this->time()) . '  ' . mb_substr($msg, 0, 500) . "\n";
         @file_put_contents("{$this->priv}/log.txt", $line, FILE_APPEND | LOCK_EX);
         // log 200 KB'ı geçerse son yarısı kalır
         $p = "{$this->priv}/log.txt";
@@ -253,6 +267,9 @@ final class Updater
         if ($name === '' || str_contains($name, "\0")) return 'boş ad';
         if (str_contains($name, '\\')) return 'ters bölü';
         if ($name[0] === '/' || preg_match('/^[A-Za-z]:/', $name)) return 'mutlak yol';
+        if (strlen($name) > 200) return 'çok uzun ad';
+        if (!preg_match('#^[A-Za-z0-9._/-]+$#', $name)) return 'izinsiz karakter';
+        if (str_starts_with($name, 'guncelle/') || str_starts_with($name, 'kup-guncelleyici/')) return 'korunan klasör';
         if (str_ends_with($name, '/')) return null; // klasör
         $parts = explode('/', $name);
         foreach ($parts as $p) {
@@ -268,7 +285,6 @@ final class Updater
         }
         $ext = strtolower(substr($file, $dot + 1));
         if (!in_array($ext, KU_ALLOWED_EXT, true)) return "izinsiz uzantı (.$ext)";
-        if (str_starts_with($name, 'guncelle/')) return 'güncelleyici klasörü';
         return null;
     }
 
@@ -287,6 +303,7 @@ final class Updater
             // 1) indir + SHA-256
             [$st] = ($this->http)($rel['zip'], $tmpZip);
             if ($st !== 200 || !is_file($tmpZip)) throw new UpdateError("Zip indirilemedi (HTTP $st).");
+            if (filesize($tmpZip) > KU_MAX_DOWNLOAD) throw new UpdateError('Zip çok büyük.');
             [$st2, $shaBody] = ($this->http)($rel['sha'], null);
             if ($st2 !== 200) throw new UpdateError("SHA-256 dosyası indirilemedi (HTTP $st2).");
             if (!preg_match('/\b([a-f0-9]{64})\b/i', $shaBody, $m)) throw new UpdateError('SHA-256 dosyası okunamadı.');
@@ -297,7 +314,12 @@ final class Updater
             $zip = new ZipArchive();
             if ($zip->open($tmpZip) !== true) throw new UpdateError('Zip açılamadı.');
             $files = [];
+            if ($zip->numFiles > KU_MAX_ENTRIES) { $zip->close(); throw new UpdateError('Zip çok fazla dosya içeriyor.'); }
+            $total = 0;
             for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                $total += (int) ($stat['size'] ?? 0);
+                if ($total > KU_MAX_UNPACKED) { $zip->close(); throw new UpdateError('Zip açıldığında çok büyük.'); }
                 $name = (string) $zip->getNameIndex($i);
                 if ($bad = self::badEntry($name)) {
                     $zip->close();
@@ -325,7 +347,10 @@ final class Updater
                 $in = $zip->getStream($name);
                 if (!$in) { $zip->close(); throw new UpdateError("Girdi okunamadı: $name"); }
                 $out = fopen($dest, 'wb');
-                stream_copy_to_stream($in, $out);
+                // Başlıktaki boyut yalan söylese bile fazlası yazılmaz
+                $limit = (int) ($zip->statName($name)['size'] ?? 0);
+                $n = stream_copy_to_stream($in, $out, $limit + 1);
+                if ($n !== $limit) { fclose($in); fclose($out); $zip->close(); throw new UpdateError("Girdi boyutu tutarsız: $name"); }
                 fclose($in);
                 fclose($out);
             }
@@ -485,36 +510,56 @@ final class Updater
         return $this->time() - $at < KU_SETUP_WINDOW;
     }
 
-    public function setupKey(string $key): void
+    public function setupKey(string $key, string $ip = '?'): void
     {
         if (!$this->setupOpen()) throw new UpdateError('Kurulum kapalı.');
-        if (mb_strlen($key) < 8) throw new UpdateError('Anahtar en az 8 karakter olmalı.');
+        $len = function_exists('mb_strlen') ? mb_strlen($key) : strlen($key);
+        if ($len < KU_MIN_KEY) throw new UpdateError('Anahtar en az ' . KU_MIN_KEY . ' karakter olmalı.');
+        if (strlen($key) > 200) throw new UpdateError('Anahtar çok uzun.');
         $p = "{$this->priv}/data/admin.json";
         $fh = @fopen($p, 'x'); // aynı anda iki kurulum olmasın
         if (!$fh) throw new UpdateError('Kurulum kapalı.');
         fwrite($fh, json_encode(['hash' => password_hash($key, PASSWORD_DEFAULT), 'created' => $this->time()]));
         fclose($fh);
-        $this->log('Yönetici anahtarı oluşturuldu; kurulum kalıcı olarak kilitlendi.');
+        @chmod($p, 0600);
+        $this->log("Yönetici anahtarı oluşturuldu ($ip); kurulum kalıcı olarak kilitlendi.");
     }
 
-    /** Anahtarı doğrular; 15 dakikada 5 hatalı denemeden sonra kilitler. */
+    /** Anahtarı doğrular; IP başına 15 dakikada 5, toplamda 30 hatalı denemeden sonra kilitler. */
     public function verifyKey(string $key, string $ip): bool
     {
-        $f = 'data/fails.json';
-        $fails = $this->readJson($f);
-        $t = $this->time();
-        $mine = array_values(array_filter($fails[$ip] ?? [], fn ($x) => $t - (int) $x < KU_FAIL_WINDOW));
-        if (count($mine) >= KU_MAX_FAILS) throw new UpdateError('Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.');
-        $a = $this->readJson('data/admin.json');
-        $ok = isset($a['hash']) && password_verify($key, (string) $a['hash']);
-        if (!$ok) {
-            $mine[] = $t;
-            $fails[$ip] = $mine;
-            foreach ($fails as $k => $v) if (!array_filter($v, fn ($x) => $t - (int) $x < KU_FAIL_WINDOW)) unset($fails[$k]);
-            $fails[$ip] = $mine;
-            $this->writeJson($f, $fails);
+        $p = "{$this->priv}/data/fails.json";
+        $fh = fopen($p, 'c+');
+        if (!$fh || !flock($fh, LOCK_EX)) throw new UpdateError('Deneme kaydı açılamadı.');
+        try {
+            @chmod($p, 0600);
+            $fails = json_decode((string) stream_get_contents($fh), true);
+            if (!is_array($fails)) $fails = [];
+            $t = $this->time();
+            foreach ($fails as $k => $v) {
+                $fails[$k] = array_values(array_filter((array) $v, fn ($x) => $t - (int) $x < KU_FAIL_WINDOW));
+                if (!$fails[$k]) unset($fails[$k]);
+            }
+            $mine = $fails[$ip] ?? [];
+            $all = array_sum(array_map('count', $fails));
+            if (count($mine) >= KU_MAX_FAILS || $all >= KU_MAX_FAILS_ALL) {
+                throw new UpdateError('Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.');
+            }
+            $a = $this->readJson('data/admin.json');
+            $ok = $key !== '' && strlen($key) <= 200 && isset($a['hash']) && password_verify($key, (string) $a['hash']);
+            if (!$ok) {
+                $mine[] = $t;
+                $fails[$ip] = $mine;
+                if (count($mine) === KU_MAX_FAILS) $this->log("Hatalı anahtar sınırı aşıldı: $ip");
+            }
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, json_encode($fails));
+            return $ok;
+        } finally {
+            flock($fh, LOCK_UN);
+            fclose($fh);
         }
-        return $ok;
     }
 
     // ---------------- gereksinimler ----------------

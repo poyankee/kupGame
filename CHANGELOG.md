@@ -2,6 +2,14 @@
 
 ## [Yayınlanmadı]
 
+### Güvenlik
+- Tarayıcı güvenlik başlıkları: içerik güvenlik politikası (CSP), HSTS, çerçeveye gömme yasağı, izin politikası.
+- Yönetim API'si yalnızca aynı siteden gelen JSON isteklerini kabul ediyor (CSRF koruması); hata ayrıntıları dışarı sızmıyor.
+- Hatalı anahtar sınırına tüm IP'ler için toplam üst sınır eklendi; yeni anahtarlar en az 10 karakter.
+- Güncelleyici: dosya adlarında yalnızca güvenli karakterler, indirme ve açılmış boyut sınırları (zip bombasına karşı), dosya izinleri yalnızca hesap sahibine açık, log sahteciliğine karşı temizleme.
+- `guncelle/` klasöründe yalnızca iki betik çalışabiliyor; gizli dosyalar ve `.md`, `.zip`, `.log` gibi türler web'den açılmıyor.
+- CI iş akışları en az yetkiyle çalışıyor.
+
 ## [0.1.0] - 2026-12-08
 
 ### Eklendi

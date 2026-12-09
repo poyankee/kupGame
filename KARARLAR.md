@@ -41,3 +41,17 @@ Planda (PROJE_PLANI.md) olmayan ya da plandan sapan kararlar. Her satır bir kar
 - **`.woff` yedek fontları kaldırıldı:** Güncelleyicinin izin listesinde yalnızca `woff2` var ve tüm hedef tarayıcılar `woff2` destekliyor. CI'da `scripts/check-dist.mjs` dist'te izinsiz dosya kalmadığını denetler.
 - **Önbellek kuralı** `<If>` yerine Vite'ın hash'li dosya adlarına uyan `FilesMatch` ile yazıldı (LiteSpeed uyumu).
 - **Uçtan uca güncelleme testi** ağsız yapılır (sahte GitHub); gerçek GitHub ile deneme canlı sunucuda yapılır.
+
+## Güvenlik denetimi (v0.1.1)
+
+- **Güven modeli:** Siteye ne kurulacağına GitHub deposu karar verir; SHA-256 dosyası aynı sürümden geldiği için bütünlüğü (bozulma) korur, kimliği HTTPS (GitHub) ve depo erişimi korur. Bu yüzden GitHub hesabında 2FA önerildi.
+- **CSP `style-src 'self'`** ('unsafe-inline' olmadan): Uygulama satır içi `<style>` kullanmıyor; React stilleri CSSOM ile verdiği için engellenmiyor. Tarayıcıda denendi, ihlal yok.
+- **Yönetim API'si** `Content-Type: application/json` ister; `Origin` ve `Sec-Fetch-Site` başlıkları varsa aynı köken olmalı. Böylece başka bir sitenin formu ya da betiği istek gönderemez (ilk kurulum dahil).
+- **Yeni anahtarlar en az 10 karakter.** Daha önce oluşturulmuş anahtarlar geçerli kalır.
+- **Hatalı deneme sınırı** IP başına 15 dakikada 5'e ek olarak tüm IP'ler için toplam 30. Dağıtık denemeye karşı; bedeli, saldırı sırasında yöneticinin de 15 dakika beklemesi.
+- **Dosya izinleri:** `kup-guncelleyici/` ve `data/` 0700, durum dosyaları 0600 (paylaşımlı sunucuda diğer hesaplar okuyamasın).
+- **İndirme sınırı 50 MB, açılmış toplam 200 MB, en fazla 3000 dosya;** her girdinin yazılan boyutu başlıktaki boyutla aynı olmalı.
+- **Zip dosya adları** yalnızca `A–Z a–z 0–9 . _ - /` karakterlerinden oluşabilir.
+- **X-Forwarded-Proto'ya güvenilir:** Sunucunun önünde vekil olabileceği için; sahte gönderen yalnızca kendi bağlantısını açığa çıkarır.
+- **GitHub Actions** sabit sürüm etiketleriyle (`@v4`, `@v2`) kullanılıyor; commit SHA'sına sabitlemek bu oturumdan başka depolara erişilemediği için yapılmadı.
+- **Etiket gönderimi bu ortamda kapalı:** `npm run release -- patch --etiketsiz` sürüm commit'ini gönderir; sürüm GitHub sayfasından oluşturulur, `release.yml` bunu da paketler.

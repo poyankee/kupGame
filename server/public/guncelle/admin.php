@@ -5,6 +5,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 
 function out(int $code, array $data): never
 {
@@ -14,7 +16,10 @@ function out(int $code, array $data): never
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'Yalnızca POST.']);
-if (getenv('KU_ALLOW_HTTP') !== '1' && empty($_SERVER['HTTPS']) && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') !== 'https' && ($_SERVER['SERVER_PORT'] ?? '') != '443') {
+// Yalnızca yerel test sunucusunda (php -S) HTTP'ye izin verilebilir; gerçek sunucuda HTTPS zorunlu.
+$localTest = PHP_SAPI === 'cli-server' && getenv('KU_ALLOW_HTTP') === '1';
+if (!$localTest && (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] === 'off') && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') !== 'https' && (string) ($_SERVER['SERVER_PORT'] ?? '') !== '443') {
+    // Not: X-Forwarded-Proto, sunucunun önünde bir vekil (CDN) varsa onun bildirdiği şemadır. Sahte gönderen biri yalnızca kendi bağlantısını açığa çıkarır.
     out(400, ['error' => 'Yönetim yalnızca HTTPS üzerinden kullanılabilir.']);
 }
 $web = dirname(__DIR__);
@@ -25,7 +30,19 @@ foreach ([dirname($web) . '/kup-guncelleyici/lib.php', $web . '/kup-guncelleyici
 if (!$lib) out(503, ['error' => 'Güncelleyici klasörü (kup-guncelleyici) bulunamadı.']);
 require $lib;
 
-$in = json_decode((string) file_get_contents('php://input'), true);
+// Başka sitelerden gelen istekleri reddet (CSRF): yalnızca JSON ve aynı köken.
+if (!str_starts_with(strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? '')), 'application/json')) out(415, ['error' => 'Geçersiz istek.']);
+$origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+if ($origin !== '') {
+    $oh = strtolower((string) parse_url($origin, PHP_URL_HOST));
+    $op = parse_url($origin, PHP_URL_PORT);
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if ($oh === '' || ($op ? "$oh:$op" : $oh) !== preg_replace('/:(80|443)$/', '', $host)) out(403, ['error' => 'Geçersiz köken.']);
+}
+$fetchSite = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
+if ($fetchSite !== '' && !in_array($fetchSite, ['same-origin', 'none'], true)) out(403, ['error' => 'Geçersiz köken.']);
+$raw = (string) file_get_contents('php://input', false, null, 0, 8192);
+$in = json_decode($raw, true);
 if (!is_array($in)) out(400, ['error' => 'Geçersiz istek.']);
 $action = (string) ($in['action'] ?? '');
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '?');
@@ -33,7 +50,7 @@ $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '?');
 try {
     $u = ku_boot($web);
     if ($action === 'hello') out(200, ['has_key' => $u->hasKey(), 'setup_open' => $u->setupOpen()]);
-    if ($action === 'setup') { $u->setupKey((string) ($in['key'] ?? '')); out(200, ['ok' => true]); }
+    if ($action === 'setup') { $u->setupKey((string) ($in['key'] ?? ''), $ip); out(200, ['ok' => true]); }
 
     $key = (string) ($_SERVER['HTTP_X_ADMIN_KEY'] ?? '');
     if (!$u->hasKey()) out(403, ['error' => 'Önce yönetici anahtarını oluştur.']);
@@ -57,5 +74,6 @@ try {
 } catch (UpdateError $e) {
     out(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {
-    out(500, ['error' => 'Sunucu hatası: ' . $e->getMessage()]);
+    error_log('kup-atolyesi admin: ' . $e->getMessage());
+    out(500, ['error' => 'Sunucu hatası. Ayrıntı sunucunun hata kaydında.']);
 }

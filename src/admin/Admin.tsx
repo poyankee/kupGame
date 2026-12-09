@@ -173,7 +173,7 @@ function Setup({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (a.length < 8) return setErr(A.setupShort);
+    if (a.length < 10) return setErr(A.setupShort);
     if (a !== b) return setErr(A.setupMismatch);
     setBusy(true);
     try {

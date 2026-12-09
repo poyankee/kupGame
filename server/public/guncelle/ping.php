@@ -10,6 +10,7 @@ foreach ([dirname($web) . '/kup-guncelleyici/lib.php', $web . '/kup-guncelleyici
 if (PHP_SAPI !== 'cli') {
     header('Cache-Control: no-store');
     header('Content-Type: text/plain; charset=utf-8');
+    header('X-Robots-Tag: noindex');
     http_response_code($lib ? 204 : 503);
     ignore_user_abort(true);
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
