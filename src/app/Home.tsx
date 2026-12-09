@@ -14,8 +14,8 @@ const MODULES: { id: ModuleId; to?: string }[] = [
   { id: 'm1', to: '/atolye' },
   { id: 'm2', to: '/dedektif' },
   { id: 'm3', to: '/acinim' },
-  { id: 'm4' },
-  { id: 'm5' },
+  { id: 'm4', to: '/doldur' },
+  { id: 'm5', to: '/hacim' },
   { id: 'm6' },
 ];
 

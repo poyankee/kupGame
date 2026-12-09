@@ -206,3 +206,18 @@ select.select, input.text {
   .print-sheet p { margin: 0 0 4mm; font-size: 10pt; }
   .print-sheet .netsvg { max-width: none; }
 }
+
+/* M4 / M5 */
+.box-chip { cursor: pointer; }
+.box-chip i { width: 14px; height: 14px; border-radius: 4px; background: var(--bc); }
+.box-chip.is-on { border-color: var(--sticker); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sticker) 40%, transparent); }
+.fill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.fill-grid .btn { justify-content: flex-start; }
+.item-seg { flex-wrap: wrap; }
+.choice-text { font-size: var(--text-m); line-height: 1.25; text-align: center; padding: 12px; }
+.stack .choice-text { text-align: left; place-items: start; }
+.stepper-label { min-width: 24px; font-family: var(--font-display); font-weight: 800; font-size: var(--text-l); }
+.formula.is-off { color: var(--danger); }
+.found-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.found { min-width: 64px; padding: 6px 10px; border-radius: var(--radius-s); background: var(--surface-2); border: 2px dashed var(--border); text-align: center; font-family: var(--font-display); font-weight: 800; color: var(--text-dim); }
+.found.is-on { border-style: solid; border-color: var(--success); color: var(--text-strong); background: color-mix(in srgb, var(--success) 18%, var(--surface-2)); }
