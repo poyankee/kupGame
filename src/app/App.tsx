@@ -15,6 +15,7 @@ import { Detective } from '../modules/m2-detective/Detective';
 import { NetLab } from '../modules/m3-nets/NetLab';
 import { FillCompare } from '../modules/m4-fill/FillCompare';
 import { VolumeLab } from '../modules/m5-volume/VolumeLab';
+import { UnitsLab } from '../modules/m6-units/UnitsLab';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -55,6 +56,7 @@ export function App() {
             <Route path="/acinim" element={<NetLab />} />
             <Route path="/doldur" element={<FillCompare />} />
             <Route path="/hacim" element={<VolumeLab />} />
+            <Route path="/birimler" element={<UnitsLab />} />
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

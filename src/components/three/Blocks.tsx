@@ -133,7 +133,7 @@ export function VolumeCanvas({ w, d, h, children, camera, label }: {
   const reduceMotion = useGame((s) => s.reduceMotion);
   const fallback = useRef({ target: 'iso' as CamTarget, seq: 0 });
   // izometrik kadraj yalnızca taban boyuna bakar; uzun kutular için genişlet
-  const fw = Math.max(w, h * 1.1), fd = Math.max(d, h * 0.6);
+  const fw = Math.max(w, h * 1.5), fd = Math.max(d, h);
   return (
     <div className="scene-box" role="img" aria-label={label}>
       <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }} style={{ touchAction: 'none' }}>

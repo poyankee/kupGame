@@ -16,7 +16,7 @@ const MODULES: { id: ModuleId; to?: string }[] = [
   { id: 'm3', to: '/acinim' },
   { id: 'm4', to: '/doldur' },
   { id: 'm5', to: '/hacim' },
-  { id: 'm6' },
+  { id: 'm6', to: '/birimler' },
 ];
 
 function Stars({ n }: { n: number }) {
