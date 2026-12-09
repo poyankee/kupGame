@@ -55,3 +55,20 @@ Planda (PROJE_PLANI.md) olmayan ya da plandan sapan kararlar. Her satır bir kar
 - **X-Forwarded-Proto'ya güvenilir:** Sunucunun önünde vekil olabileceği için; sahte gönderen yalnızca kendi bağlantısını açığa çıkarır.
 - **GitHub Actions** sabit sürüm etiketleriyle (`@v4`, `@v2`) kullanılıyor; commit SHA'sına sabitlemek bu oturumdan başka depolara erişilemediği için yapılmadı.
 - **Etiket gönderimi bu ortamda kapalı:** `npm run release -- patch --etiketsiz` sürüm commit'ini gönderir; sürüm GitHub sayfasından oluşturulur, `release.yml` bunu da paketler.
+
+## Faz 3 — modüller, test, öğretmen modu (v0.2.0)
+
+- **Hepsi tek sürümde:** M2–M8, Günün Yapısı, rozetler, hız modları ve kaplamalar planda ayrı fazlardaydı; kullanıcı isteğiyle tek büyük güncelleme (0.2.0) olarak yayınlanıyor.
+- **Kazanım eşlemesi (Kendini Dene):** 7.4.1 → T1–T3 (görünüm çiz/seç, hangi yapı); 7.4.2 → T5–T6 (açınım mı, karşı yüz); 7.4.3 → T4 (küp say), T7 (eş nesne), T10 (koli); 7.4.4 → T7 (bağıntı); 7.4.5 → T8–T9, T10 (sıvı). Her soru 10 puan; ipucu puanı yarıya indirir.
+- **Prizma açınımları:** Kare tabanlı olmayan kutular için tüm 54 açınım yerine programın ürettiği 29–35 farklı açınım kullanılıyor (plan en az 6 istiyor). Küp için 11'in tamamı var.
+- **"Açınım mı?" yalnızca küpte:** Prizmalarda geçersiz şekil üretmek öğrenciyi yanıltıcı ölçülere götürebildiği için bu soru tipi küp açınımlarıyla sınırlandı.
+- **M4 karşılaştırmada sürükleme yerine dokunma:** Tahtada ve tablette güvenilir olsun diye nesne seçimi dokunarak yapılıyor.
+- **Gerçek nesne değerleri yaklaşık:** `real-objects.ts` içindeki hacimler ders amaçlı yuvarlanmış değerlerdir ve arayüzde "yaklaşık" diye belirtilir.
+- **Günün Yapısı:** Tohum `gunun-yapisi|YYYY-AA-GG` (herkeste aynı yapı). Hafta içi orta, hafta sonu zor. 5 gün üst üste → "Kararlı" rozeti. Kayıt cihazda (son 60 gün).
+- **QR kod kütüphanesi:** `qrcode-generator` (MIT, bağımlılığı yok). Yalnızca matrisi üretir, çizim React SVG ile yapılır; satır içi betik/stil olmadığı için CSP ile uyumlu. 2200 baytı aşan linkler için QR gösterilmez, yalnızca link verilir.
+- **Öğretmen görevi linki:** `#/gorev?t=draw|build|count|min|max&d=<yön>&g=<yapı>`. Test linki: `#/test?k=<tohum>&z=<zorluk>&n=<soru>&s=<kazanımlar>`. Sunucuya hiçbir şey gönderilmez; sonuçlar öğrencinin cihazında kalır.
+- **Sınıf düellosu** tek ekranda iki takım, sırayla soru; süre ve puan tahtada. Sorular Kendini Dene üreticisinden.
+- **Çalışma kâğıdı** tarayıcının yazdır penceresiyle (PDF'ye kaydedilebilir). İzometrik çizimler SVG ile, ekranda görünmeyen bir yazdırma alanında üretilir; "açınım olmayan" şıklar rastgele geçersiz altılılardan seçilir.
+- **Kaplamalar:** 8 kaplama (Klasik, Ahşap, Neon, Şeker, Buz, Lav, Galaksi, Altın). Yalnızca doku ve parlaklık değişir, küp renkleri (Okabe–Ito) aynı kalır; böylece renk ayrımı ve erişilebilirlik bozulmaz. Açılma: Ahşap = Mimar rozeti, Neon = Sv 3, Şeker = Sv 5, Buz = Katlama Ustası, Lav = Şimşek, Galaksi = Kararlı, Altın = Sv 8.
+- **Hız modu rekorları** (`records`) cihazda; 5 ve üzeri doğru → Şimşek rozeti.
+- **Store sürümü artırılmadı:** Yeni alanlar (`stats`, `records`, `dailyDone`, `tests`, `skin`) persist'in yüzeysel birleştirmesiyle eski kayıtlara varsayılan değerleriyle ekleniyor; eski ilerleme silinmiyor.

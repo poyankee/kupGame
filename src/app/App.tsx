@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, type ComponentType } from 'react';
 import { HashRouter, Route, Routes, Link } from 'react-router-dom';
 import { useGame } from '../game/store';
 import { TopBar } from './TopBar';
@@ -9,17 +9,37 @@ import { Celebrations } from '../components/ui/Celebrations';
 import { Workshop } from '../modules/m1-workshop/Workshop';
 import { useUi } from './uiStore';
 import { tr } from '../data/tr';
-import { Admin } from '../admin/Admin';
 import { UpdateNotice } from './updates';
-import { Detective } from '../modules/m2-detective/Detective';
-import { NetLab } from '../modules/m3-nets/NetLab';
-import { FillCompare } from '../modules/m4-fill/FillCompare';
-import { VolumeLab } from '../modules/m5-volume/VolumeLab';
-import { UnitsLab } from '../modules/m6-units/UnitsLab';
-import { Quiz } from '../quiz/Quiz';
-import { Daily } from '../daily/Daily';
-import { Teacher } from '../teacher/Teacher';
-import { Task } from '../teacher/Task';
+
+/**
+ * Modüller ayrı parçalar hâlinde, açılınca yüklenir. Yeni sürüm kurulduktan sonra eski parça
+ * sunucuda kalmayabilir: yükleme başarısız olursa sayfa bir kez yenilenir.
+ */
+function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() =>
+    load().then(
+      (m) => { sessionStorage.removeItem('kup.chunkReload'); return { default: m[name] }; },
+      (e) => {
+        if (!sessionStorage.getItem('kup.chunkReload')) {
+          sessionStorage.setItem('kup.chunkReload', '1');
+          location.reload();
+          return new Promise<never>(() => {});
+        }
+        throw e;
+      },
+    ),
+  );
+}
+const Detective = lazyPage(() => import('../modules/m2-detective/Detective'), 'Detective');
+const NetLab = lazyPage(() => import('../modules/m3-nets/NetLab'), 'NetLab');
+const FillCompare = lazyPage(() => import('../modules/m4-fill/FillCompare'), 'FillCompare');
+const VolumeLab = lazyPage(() => import('../modules/m5-volume/VolumeLab'), 'VolumeLab');
+const UnitsLab = lazyPage(() => import('../modules/m6-units/UnitsLab'), 'UnitsLab');
+const Quiz = lazyPage(() => import('../quiz/Quiz'), 'Quiz');
+const Daily = lazyPage(() => import('../daily/Daily'), 'Daily');
+const Teacher = lazyPage(() => import('../teacher/Teacher'), 'Teacher');
+const Task = lazyPage(() => import('../teacher/Task'), 'Task');
+const Admin = lazyPage(() => import('../admin/Admin'), 'Admin');
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -53,6 +73,7 @@ export function App() {
       <div className="app">
         <TopBar />
         <main className="app-main">
+          <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/atolye" element={<Workshop />} />
@@ -68,6 +89,7 @@ export function App() {
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </main>
       </div>
       {profileOpen && <ProfileModal />}

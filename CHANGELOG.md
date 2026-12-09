@@ -2,6 +2,20 @@
 
 ## [Yayınlanmadı]
 
+## [0.2.0] - 2026-12-09
+
+### Eklendi
+- M2 Görünüm Dedektifi: görünümü çiz, görünümlerden yapıyı kur, hangi yapı?, hız modu; en az / en çok küp bonusu.
+- M3 Açınım Laboratuvarı: katlanan açınımlar, "açınım mı?", açınım tasarla (yapıştırma payıyla), karşı yüzler, gerçek kutular; yazdırılabilir açınım kâğıdı.
+- M4 Doldur ve Karşılaştır: eş nesnelerle doldurma, hangisi daha büyük, sığmayan nesneler, 24 küplük kutu görevi.
+- M5 Birim Küp ve Hacim: sayma stratejileri, katmanlara ayırma, tablo ve kural keşfi, eksik boyut, hacimden kutu bulma.
+- M6 Hacim Birimleri ve Sıvılar: birim merdiveni, litre küpü, su deneyi, basamak tablosu, karşılaştırma hız oyunu, hangi birim?
+- M7 Kendini Dene: kazanım seçmeli test, ipucu, kazanım başına sonuç ve çalışma önerileri, geçmiş testler.
+- Günün Yapısı: herkese aynı günlük bulmaca, seri sayacı.
+- M8 Öğretmen modu: QR kodlu görev ve test linkleri, sınıf düellosu (iki takım, süre), yazdırılabilir çalışma kâğıdı.
+- Rozetlerin hepsi kazanılabilir; hız modu rekorları.
+- Küp kaplamaları: seviye ve rozetlerle açılan 8 kaplama (Profil → Kaplamalar).
+
 ## [0.1.1] - 2026-12-09
 
 ### Güvenlik
