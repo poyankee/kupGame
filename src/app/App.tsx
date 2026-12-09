@@ -12,6 +12,7 @@ import { tr } from '../data/tr';
 import { Admin } from '../admin/Admin';
 import { UpdateNotice } from './updates';
 import { Detective } from '../modules/m2-detective/Detective';
+import { NetLab } from '../modules/m3-nets/NetLab';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -49,6 +50,7 @@ export function App() {
             <Route path="/" element={<Home />} />
             <Route path="/atolye" element={<Workshop />} />
             <Route path="/dedektif" element={<Detective />} />
+            <Route path="/acinim" element={<NetLab />} />
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

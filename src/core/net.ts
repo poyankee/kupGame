@@ -383,3 +383,38 @@ export function depths(faces: PlacedFace[]): number[] {
   faces.forEach((_, i) => get(i));
   return d;
 }
+
+/** Dikdörtgenlerin düzlemdeki şekli (döndürme ve yansımadan bağımsız) için anahtar. */
+export function rectShapeKey(rects: Rect[]): string {
+  let best = '';
+  for (let k = 0; k < 8; k++) {
+    const t = rects.map((r) => {
+      // köşeleri dönüştür
+      const pts = [[r.u, r.v], [r.u + r.w, r.v + r.h]].map(([x, y]) => {
+        let X = x, Y = y;
+        for (let i = 0; i < (k & 3); i++) [X, Y] = [-Y, X];
+        if (k & 4) X = -X;
+        return [X, Y];
+      });
+      return { u: Math.min(pts[0][0], pts[1][0]), v: Math.min(pts[0][1], pts[1][1]), w: Math.abs(pts[0][0] - pts[1][0]), h: Math.abs(pts[0][1] - pts[1][1]) };
+    });
+    const u0 = Math.min(...t.map((r) => r.u)), v0 = Math.min(...t.map((r) => r.v));
+    const key = t.map((r) => `${r.u - u0},${r.v - v0},${r.w},${r.h}`).sort().join('|');
+    if (!best || key < best) best = key;
+  }
+  return best;
+}
+
+/** Bir prizmanın şekilce farklı açınımları (yüz adlarından bağımsız). */
+export function uniqueBoxNets(box: Box): Layout[] {
+  const out: Layout[] = [];
+  const keys = new Set<string>();
+  for (const { tree } of boxNets(box)) {
+    const L = layoutNet(tree, box);
+    const k = rectShapeKey(L.faces);
+    if (keys.has(k)) continue;
+    keys.add(k);
+    out.push(L);
+  }
+  return out;
+}

@@ -13,7 +13,7 @@ type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6';
 const MODULES: { id: ModuleId; to?: string }[] = [
   { id: 'm1', to: '/atolye' },
   { id: 'm2', to: '/dedektif' },
-  { id: 'm3' },
+  { id: 'm3', to: '/acinim' },
   { id: 'm4' },
   { id: 'm5' },
   { id: 'm6' },

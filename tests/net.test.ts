@@ -71,3 +71,12 @@ describe('yapıştırma payları', () => {
     expect(_gt(r.placed!).length).toBe(7);
   });
 });
+
+import { uniqueBoxNets as _ub } from '../src/core/net';
+describe('şekilce farklı açınımlar', () => {
+  it('küpte 11, prizmada en az 6', () => {
+    expect(_ub({ a: 2, b: 2, c: 2 }).length).toBe(11);
+    expect(_ub({ a: 3, b: 2, c: 1 }).length).toBeGreaterThanOrEqual(6);
+    for (const L of _ub({ a: 4, b: 3, c: 2 })) expect(L.valid).toBe(true);
+  });
+});

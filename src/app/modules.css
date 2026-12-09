@@ -176,3 +176,33 @@ select.select, input.text {
   .mod-title { font-size: var(--text-l); }
   .which-cell { min-height: 0; }
 }
+
+/* M3 Açınım */
+.fold-bar { align-items: center; }
+.fold-slider { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 520px; padding: 6px 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 2px solid var(--border); font-weight: 800; }
+.fold-slider input { flex: 1; accent-color: var(--mc); }
+.fold-slider output { font-family: var(--font-display); min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.fold-bar .btn { margin-bottom: var(--btn-depth); }
+.net-mini { display: grid; place-items: center; padding: var(--space-2); border-radius: var(--radius-m); background: var(--surface-2); }
+.netsvg { max-width: 100%; height: auto; }
+.net-mini .netsvg { max-height: 260px; }
+.net-face.is-click { cursor: pointer; }
+.net-face.is-click:hover rect { filter: brightness(1.1); }
+.pair-dot { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); color: #14113a; font-weight: 800; font-size: var(--text-s); }
+.design-stage { display: grid; place-items: center; padding: var(--space-3); }
+.design-board { width: 100%; height: 100%; max-height: 100%; cursor: crosshair; touch-action: manipulation; }
+.piece-lib { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.piece { display: grid; justify-items: center; gap: 2px; padding: 8px; border-radius: var(--radius-s); border: 2px solid var(--border); background: var(--surface-2); cursor: pointer; color: var(--text); font-weight: 800; }
+.piece.is-on { border-color: var(--accent); box-shadow: var(--glow); }
+.piece.is-used { opacity: 0.45; }
+.hint-box { margin: 0; padding: 8px 12px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent-3) 18%, var(--surface-2)); font-weight: 800; }
+.print-sheet { display: none; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff !important; overflow: visible; }
+  #root { display: none !important; }
+  .print-sheet { display: block !important; color: #000; font-family: var(--font-body); }
+  .print-sheet h1 { color: #000; font-size: 16pt; margin: 0 0 4mm; }
+  .print-sheet p { margin: 0 0 4mm; font-size: 10pt; }
+  .print-sheet .netsvg { max-width: none; }
+}
