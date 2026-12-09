@@ -2,6 +2,8 @@
 
 ## [Yayınlanmadı]
 
+## [0.1.1] - 2026-12-09
+
 ### Güvenlik
 - Tarayıcı güvenlik başlıkları: içerik güvenlik politikası (CSP), HSTS, çerçeveye gömme yasağı, izin politikası.
 - Yönetim API'si yalnızca aynı siteden gelen JSON isteklerini kabul ediyor (CSRF koruması); hata ayrıntıları dışarı sızmıyor.
