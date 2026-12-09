@@ -10,6 +10,15 @@ export type BadgeId =
   | 'architect' | 'sharpEye' | 'mirrorHunter' | 'foldMaster'
   | 'ruleFinder' | 'literMaster' | 'lightning' | 'determined';
 
+export interface TestRecord {
+  at: number;
+  seed: string;
+  score: number;
+  max: number;
+  /** kazanım → [doğru puan, toplam puan] */
+  per: Record<string, [number, number]>;
+}
+
 export type Celebration =
   | { kind: 'xp'; amount: number; id: number }
   | { kind: 'level'; level: number; newTitle: boolean; id: number }
@@ -34,6 +43,16 @@ interface GameState {
   progress: Record<string, { pct: number; stars: number }>;
   /** Tek seferlik XP ödülleri (ör. "ilk kayıt"). */
   claimed: string[];
+  /** Sayaçlar (ör. doğru görünüm sayısı). */
+  stats: Record<string, number>;
+  /** Kişisel rekorlar (hız modu vb.). */
+  records: Record<string, number>;
+  /** Günün Yapısı: çözülen günler (YYYY-AA-GG), en fazla son 60. */
+  dailyDone: string[];
+  /** Test geçmişi (en fazla son 30). */
+  tests: TestRecord[];
+  /** Küp kaplaması. */
+  skin: string;
 
   // geçici (kaydedilmez)
   celebrations: Celebration[];
@@ -50,6 +69,14 @@ interface GameState {
   markTipsSeen: (id: string) => void;
   setProgress: (id: string, pct: number, stars?: number) => void;
   dismissCelebration: (id: number) => void;
+  /** Sayacı artırır, yeni değeri döner. */
+  bump: (key: string, n?: number) => number;
+  resetStat: (key: string) => void;
+  /** Daha büyükse rekoru yazar; yeni rekorsa true. */
+  setRecord: (key: string, value: number) => boolean;
+  markDaily: (date: string) => void;
+  addTest: (t: TestRecord) => void;
+  setSkin: (skin: string) => void;
 }
 
 let celebId = 1;
@@ -69,6 +96,11 @@ export const useGame = create<GameState>()(
       tipsSeen: [],
       progress: {},
       claimed: [],
+      stats: {},
+      records: {},
+      dailyDone: [],
+      tests: [],
+      skin: 'classic',
       celebrations: [],
 
       setTheme: (theme) => set({ theme, themeChosen: true }),
@@ -106,9 +138,25 @@ export const useGame = create<GameState>()(
           return { progress: { ...s.progress, [id]: { pct: Math.max(prev.pct, pct), stars: Math.max(prev.stars, stars ?? 0) } } };
         }),
       dismissCelebration: (id) => set((s) => ({ celebrations: s.celebrations.filter((c) => c.id !== id) })),
+      bump: (key, n = 1) => {
+        const v = (get().stats[key] ?? 0) + n;
+        set((s) => ({ stats: { ...s.stats, [key]: v } }));
+        return v;
+      },
+      resetStat: (key) => set((s) => ({ stats: { ...s.stats, [key]: 0 } })),
+      setRecord: (key, value) => {
+        const prev = get().records[key];
+        if (prev !== undefined && value <= prev) return false;
+        set((s) => ({ records: { ...s.records, [key]: value } }));
+        return prev !== undefined || value > 0;
+      },
+      markDaily: (date) => set((s) => ({ dailyDone: s.dailyDone.includes(date) ? s.dailyDone : [...s.dailyDone, date].slice(-60) })),
+      addTest: (t) => set((s) => ({ tests: [...s.tests, t].slice(-30) })),
+      setSkin: (skin) => set({ skin }),
     }),
     {
       name: 'kup.game.v1',
+      // Yeni alanlar eski kayıtlara varsayılan değerleriyle eklenir (persist sığ birleştirme yapar).
       partialize: ({ celebrations: _c, ...rest }) => rest,
     },
   ),

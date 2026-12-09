@@ -11,6 +11,7 @@ import { useUi } from './uiStore';
 import { tr } from '../data/tr';
 import { Admin } from '../admin/Admin';
 import { UpdateNotice } from './updates';
+import { Detective } from '../modules/m2-detective/Detective';
 
 /** Tema, sunum modu ve "animasyonları azalt" ayarını <html>'e yansıtır. */
 function ThemeSync() {
@@ -47,6 +48,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/atolye" element={<Workshop />} />
+            <Route path="/dedektif" element={<Detective />} />
             <Route path="/yonetim" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

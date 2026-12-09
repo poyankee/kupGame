@@ -12,7 +12,7 @@ const iconFor = (n: number) => Object.entries(moduleIcons).find(([k]) => k.inclu
 type ModuleId = 'm1' | 'm2' | 'm3' | 'm4' | 'm5' | 'm6';
 const MODULES: { id: ModuleId; to?: string }[] = [
   { id: 'm1', to: '/atolye' },
-  { id: 'm2' },
+  { id: 'm2', to: '/dedektif' },
   { id: 'm3' },
   { id: 'm4' },
   { id: 'm5' },

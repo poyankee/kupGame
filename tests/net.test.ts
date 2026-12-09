@@ -52,3 +52,22 @@ describe('dikdörtgenler prizması', () => {
     expect(res.bad).toContain(1);
   });
 });
+
+import { glueTabs as _gt, layoutNet as _ln, treeFromCells as _tc, CUBE_NETS as _cn, checkRects as _cr } from '../src/core/net';
+describe('yapıştırma payları', () => {
+  it('her küp açınımında 7 pay', () => {
+    for (const cells of _cn) {
+      const L = _ln(_tc(cells)!, { a: 1, b: 1, c: 1 });
+      expect(_gt(L.faces).length).toBe(7);
+    }
+  });
+  it('tasarlanan açınım katlanabilir yüz listesi verir', () => {
+    const box = { a: 3, b: 2, c: 1 };
+    const L = _ln(_tc(_cn[0])!, box);
+    const rects = L.faces.map((f) => ({ u: f.u, v: f.v, w: f.w, h: f.h }));
+    const r = _cr(rects, box);
+    expect(r.valid).toBe(true);
+    expect(r.placed?.filter((f) => f.parent < 0).length).toBe(1);
+    expect(_gt(r.placed!).length).toBe(7);
+  });
+});

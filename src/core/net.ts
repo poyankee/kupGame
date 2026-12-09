@@ -54,7 +54,11 @@ export interface PlacedFace {
   u: number; v: number; w: number; h: number;
   parent: number;
   dir: Dir | null;
+  /** Katlanınca her kenarın komşu olduğu kutu yüzü (yapıştırma payları için). */
+  across: Record<Dir, FaceId>;
 }
+
+const acrossOf = (p: Pose): Record<Dir, FaceId> => ({ E: p.east, W: p.west, S: p.south, N: p.north });
 
 export interface Layout {
   faces: PlacedFace[];
@@ -78,7 +82,7 @@ export function layoutNet(tree: NetTree, box: Box): Layout {
     if (node.parent < 0) {
       const p = initialPose(box);
       poses[i] = p;
-      faces[i] = { index: i, face: p.down, u: 0, v: 0, w: p.sx, h: p.sz, parent: -1, dir: null };
+      faces[i] = { index: i, face: p.down, u: 0, v: 0, w: p.sx, h: p.sz, parent: -1, dir: null, across: acrossOf(p) };
       continue;
     }
     const pf = faces[node.parent];
@@ -90,7 +94,7 @@ export function layoutNet(tree: NetTree, box: Box): Layout {
     if (node.dir === 'W') u = pf.u - w;
     if (node.dir === 'S') v = pf.v + pf.h;
     if (node.dir === 'N') v = pf.v - h;
-    faces[i] = { index: i, face: p.down, u, v, w, h, parent: node.parent, dir: node.dir };
+    faces[i] = { index: i, face: p.down, u, v, w, h, parent: node.parent, dir: node.dir, across: acrossOf(p) };
   }
   const seen = new Map<FaceId, number>();
   const duplicates = new Set<number>();
@@ -266,10 +270,12 @@ export interface Rect { u: number; v: number; w: number; h: number }
  * her geçişte zemine gelen kutu yüzünün boyları dikdörtgenle aynı olmalı ve her kutu yüzü bir kez kullanılmalı.
  * Dönüş: geçerliyse face atamaları; değilse sorunlu dikdörtgenler.
  */
-export function checkRects(rects: Rect[], box: Box): { valid: boolean; faces: (FaceId | null)[]; bad: number[] } {
+export interface RectCheck { valid: boolean; faces: (FaceId | null)[]; bad: number[]; placed: PlacedFace[] | null }
+
+export function checkRects(rects: Rect[], box: Box): RectCheck {
   const n = rects.length;
   const bad = new Set<number>();
-  if (n !== 6) return { valid: false, faces: rects.map(() => null), bad: [] };
+  if (n !== 6) return { valid: false, faces: rects.map(() => null), bad: [], placed: null };
   // örtüşme
   for (let i = 0; i < n; i++)
     for (let j = i + 1; j < n; j++) {
@@ -295,12 +301,14 @@ export function checkRects(rects: Rect[], box: Box): { valid: boolean; faces: (F
     for (const d of DIRS) explore(roll(q, d));
   };
   explore(p);
-  let best: { faces: (FaceId | null)[]; bad: Set<number>; count: number } | null = null;
+  let best: { faces: (FaceId | null)[]; bad: Set<number>; count: number; poses: (Pose | null)[]; parent: number[]; dirs: (Dir | null)[] } | null = null;
   for (const s of starts) {
     if (s.sx !== rects[0].w || s.sz !== rects[0].h) continue;
     const faces: (FaceId | null)[] = rects.map(() => null);
     const poses: (Pose | null)[] = rects.map(() => null);
     const localBad = new Set<number>(bad);
+    const parent = rects.map(() => -1);
+    const dirs: (Dir | null)[] = rects.map(() => null);
     faces[0] = s.down;
     poses[0] = s;
     const q = [0];
@@ -316,6 +324,8 @@ export function checkRects(rects: Rect[], box: Box): { valid: boolean; faces: (F
           if (faces.includes(r.down)) { localBad.add(j); continue; }
           faces[j] = r.down;
           poses[j] = r;
+          parent[j] = i;
+          dirs[j] = d;
           q.push(j);
         } else if (faces[j] !== r.down) {
           localBad.add(j);
@@ -324,9 +334,52 @@ export function checkRects(rects: Rect[], box: Box): { valid: boolean; faces: (F
     }
     faces.forEach((f, i) => f === null && localBad.add(i));
     const count = faces.filter((f) => f !== null).length;
-    if (!best || localBad.size < best.bad.size || (localBad.size === best.bad.size && count > best.count)) best = { faces, bad: localBad, count };
+    if (!best || localBad.size < best.bad.size || (localBad.size === best.bad.size && count > best.count)) best = { faces, bad: localBad, count, poses, parent, dirs };
     if (localBad.size === 0 && count === 6) break;
   }
-  if (!best) return { valid: false, faces: rects.map(() => null), bad: [0] };
-  return { valid: best.bad.size === 0 && best.count === 6, faces: best.faces, bad: [...best.bad] };
+  if (!best) return { valid: false, faces: rects.map(() => null), bad: [0], placed: null };
+  const valid = best.bad.size === 0 && best.count === 6;
+  const b = best;
+  const placed = valid
+    ? rects.map((r, i) => ({ index: i, face: b.faces[i]!, ...r, parent: b.parent[i], dir: b.dirs[i], across: acrossOf(b.poses[i]!) }))
+    : null;
+  return { valid, faces: best.faces, bad: [...best.bad], placed };
+}
+
+const OPP_DIR: Record<Dir, Dir> = { E: 'W', W: 'E', S: 'N', N: 'S' };
+
+/**
+ * Yazdır-kes-katla için yapıştırma payları: dış kenarlar ikişer ikişer birleşir (küpte 7 çift);
+ * her çiftin yalnızca birine pay konur. Menteşe (katlama) kenarlarına pay konmaz.
+ */
+export function glueTabs(faces: PlacedFace[]): { index: number; dir: Dir }[] {
+  const hinge = new Set<string>();
+  for (const f of faces)
+    if (f.parent >= 0 && f.dir) {
+      hinge.add(`${f.parent}:${f.dir}`);
+      hinge.add(`${f.index}:${OPP_DIR[f.dir]}`);
+    }
+  const seen = new Set<string>();
+  const out: { index: number; dir: Dir }[] = [];
+  for (const f of faces)
+    for (const d of DIRS) {
+      if (hinge.has(`${f.index}:${d}`)) continue;
+      const pair = [f.face, f.across[d]].sort().join('');
+      if (seen.has(pair)) continue;
+      seen.add(pair);
+      out.push({ index: f.index, dir: d });
+    }
+  return out;
+}
+
+/** Yüzlerden ağaç sırası: her yüzün kökten derinliği (sırayla açma için). */
+export function depths(faces: PlacedFace[]): number[] {
+  const d = faces.map(() => -1);
+  const get = (i: number): number => {
+    if (d[i] >= 0) return d[i];
+    const p = faces[i].parent;
+    return (d[i] = p < 0 ? 0 : get(p) + 1);
+  };
+  faces.forEach((_, i) => get(i));
+  return d;
 }
