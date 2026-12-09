@@ -2,6 +2,8 @@
 
 ## [Yayınlanmadı]
 
+## [0.2.0] - 2026-12-09
+
 ### Eklendi
 - M2 Görünüm Dedektifi: görünümü çiz, görünümlerden yapıyı kur, hangi yapı?, hız modu; en az / en çok küp bonusu.
 - M3 Açınım Laboratuvarı: katlanan açınımlar, "açınım mı?", açınım tasarla (yapıştırma payıyla), karşı yüzler, gerçek kutular; yazdırılabilir açınım kâğıdı.
