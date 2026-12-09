@@ -4,10 +4,11 @@ import { useGame, type BadgeId } from '../game/store';
 import { useUi } from './uiStore';
 import { tr } from '../data/tr';
 import { AVATAR_COUNT, Avatar, Badge } from '../game/avatars';
+import { SkinPicker } from './SkinPicker';
 import { TITLE_STARTS, levelProgress, titleFor, titleIndex } from '../game/progress';
 
 const ALL_BADGES: BadgeId[] = ['architect', 'sharpEye', 'mirrorHunter', 'foldMaster', 'ruleFinder', 'literMaster', 'lightning', 'determined'];
-type Tab = 'avatars' | 'badges' | 'titles';
+type Tab = 'avatars' | 'skins' | 'badges' | 'titles';
 
 export function ProfileModal() {
   const g = useGame();
@@ -43,7 +44,7 @@ export function ProfileModal() {
       </div>
 
       <div className="tabs" role="tablist">
-        {(['avatars', 'badges', 'titles'] as Tab[]).map((t) => (
+        {(['avatars', 'skins', 'badges', 'titles'] as Tab[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'on' : ''}`} onClick={() => setTab(t)}>
             {tr.profile.tabs[t]}
           </button>
@@ -60,6 +61,8 @@ export function ProfileModal() {
           ))}
         </div>
       )}
+
+      {tab === 'skins' && <SkinPicker level={lp.level} />}
 
       {tab === 'badges' && (
         <>

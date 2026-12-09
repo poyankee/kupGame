@@ -637,3 +637,18 @@ a.extra-card .chip { background: var(--accent); color: var(--accent-ink); }
 .admin-reqs .bad svg { color: var(--danger); }
 .admin-reqs .hint { margin-left: auto; }
 .admin-log { margin: 0; padding: var(--space-3); border-radius: var(--radius-m); background: var(--surface-2); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
+
+/* Kaplamalar */
+.skin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.skin-opt { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border-radius: var(--radius-m); border: 2px solid var(--border); background: var(--surface-2); cursor: pointer; color: inherit; font: inherit; }
+.skin-opt:hover:not(:disabled) { transform: scale(1.04); }
+.skin-opt.on { border-color: var(--accent); box-shadow: var(--glow); background: var(--surface-3); }
+.skin-opt.is-locked { cursor: not-allowed; }
+.skin-opt.is-locked .skin-swatch { filter: grayscale(1) brightness(0.55); }
+.skin-swatch-wrap { position: relative; display: block; }
+.skin-swatch { display: block; width: 64px; height: 64px; border-radius: 10px; }
+.skin-lock { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; color: #fff; }
+.skin-name { font-weight: 800; font-size: var(--text-sm); }
+.skin-why { font-size: 11px; color: var(--text-dim); min-height: 1.3em; text-align: center; line-height: 1.25; }
+.skin-opt.on .skin-why { color: var(--accent); font-weight: 800; }
+@media (max-width: 560px) { .skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { edgeTexture } from './cubeMaterial';
+import { useCubeMaterial } from './skinMaterial';
 import { CameraRig, type CamTarget } from './CameraRig';
 import { SceneBackground, SceneLights } from './StructureScene';
 import { useSceneTheme } from './useSceneTheme';
@@ -29,7 +29,7 @@ export function Blocks({ blocks, explode = 0, offset = [0, 0, 0] }: { blocks: Bl
   const seen = useRef(new Set<string | number>());
   const dirty = useRef(true);
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ map: edgeTexture(), roughness: 0.55, metalness: 0.05 }), []);
+  const material = useCubeMaterial();
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: new THREE.Color() }), []);
   const explodeNow = useRef(explode);
 

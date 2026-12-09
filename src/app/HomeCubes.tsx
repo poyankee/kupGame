@@ -7,7 +7,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SAMPLES } from '../data/sample-structures';
 import { PALETTE } from '../theme/palette';
-import { edgeTexture, glowTexture } from '../components/three/cubeMaterial';
+import { useCubeMaterial } from '../components/three/skinMaterial';
 import { useSceneTheme } from '../components/three/useSceneTheme';
 import { useGame } from '../game/store';
 
@@ -27,9 +27,7 @@ function Cubes({ still }: { still: boolean }) {
     }),
     [],
   );
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: edgeTexture(), emissiveMap: glowTexture(), roughness: 0.5 }), []);
-  mat.emissive.set(theme.edgeGlow);
-  mat.emissiveIntensity = theme.edgeGlowStrength;
+  const mat = useCubeMaterial({ color: theme.edgeGlow, strength: theme.edgeGlowStrength });
   const geo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), c: new THREE.Color() }), []);
   const t0 = useRef(performance.now());

@@ -7,7 +7,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { GRID_MAX, H_MAX, type Change, type Voxel } from '../../core/voxel';
 import { PALETTE } from '../../theme/palette';
-import { edgeTexture, glowTexture } from './cubeMaterial';
+import { useCubeMaterial } from './skinMaterial';
 import type { SceneTheme } from './useSceneTheme';
 
 const CAPACITY = GRID_MAX * GRID_MAX * H_MAX + 64;
@@ -50,21 +50,7 @@ export const VoxelMesh = forwardRef<THREE.InstancedMesh, VoxelMeshProps>(functio
   const lastSeq = useRef(change?.seq ?? 0);
 
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const material = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        map: edgeTexture(),
-        emissiveMap: glowTexture(),
-        roughness: 0.55,
-        metalness: 0.05,
-      }),
-    [],
-  );
-  useEffect(() => {
-    material.emissive.set(theme.edgeGlow);
-    material.emissiveIntensity = theme.edgeGlowStrength;
-    material.needsUpdate = true;
-  }, [material, theme.edgeGlow, theme.edgeGlowStrength]);
+  const material = useCubeMaterial({ color: theme.edgeGlow, strength: theme.edgeGlowStrength });
 
   // Değişiklikten animasyon üret
   useEffect(() => {
