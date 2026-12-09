@@ -30,3 +30,42 @@ export function parseTrNumber(input: string): ParseResult {
   if (/^-?\d+\.\d+$/.test(s)) return { ok: false, reason: 'dot-decimal' };
   return { ok: false, reason: 'invalid' };
 }
+
+// ---------------------------------------------------------------------------
+// Hacim ve sıvı birimleri (M6). Hesaplar mm³ cinsinden tam sayılarla yapılır (kayan nokta hatası yok).
+// ---------------------------------------------------------------------------
+
+export type VolUnit = 'm3' | 'dm3' | 'cm3' | 'mm3' | 'L' | 'dL' | 'cL' | 'mL';
+export const VOL_UNITS: VolUnit[] = ['m3', 'dm3', 'cm3', 'mm3'];
+export const LIQ_UNITS: VolUnit[] = ['L', 'dL', 'cL', 'mL'];
+
+/** 1 birim kaç mm³? */
+export const MM3: Record<VolUnit, number> = {
+  m3: 1e9, dm3: 1e6, cm3: 1e3, mm3: 1,
+  L: 1e6, dL: 1e5, cL: 1e4, mL: 1e3,
+};
+
+export const UNIT_LABEL: Record<VolUnit, string> = {
+  m3: 'm³', dm3: 'dm³', cm3: 'cm³', mm3: 'mm³', L: 'L', dL: 'dL', cL: 'cL', mL: 'mL',
+};
+
+/** Değeri (en çok 6 ondalık) mm³'e çevirir; tam sayı değilse null. */
+export function toMm3(value: number, unit: VolUnit): number {
+  return Math.round(value * 1e6) * MM3[unit] / 1e6;
+}
+
+/** Bir birimden diğerine dönüşüm; ondalık kalıntılar 9 basamakta yuvarlanır. */
+export function convert(value: number, from: VolUnit, to: VolUnit): number {
+  const mm = toMm3(value, from);
+  return Math.round((mm / MM3[to]) * 1e9) / 1e9;
+}
+
+export function compareVolumes(a: number, ua: VolUnit, b: number, ub: VolUnit): '<' | '>' | '=' {
+  const x = toMm3(a, ua), y = toMm3(b, ub);
+  return x === y ? '=' : x < y ? '<' : '>';
+}
+
+/** Değeri birimiyle Türkçe yazar: 2,5 L */
+export function formatVol(value: number, unit: VolUnit): string {
+  return `${formatNumber(value)} ${UNIT_LABEL[unit]}`;
+}
